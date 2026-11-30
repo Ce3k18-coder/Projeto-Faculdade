@@ -217,6 +217,52 @@ public class PainelTecnicoController {
         return "redirect:/tecnico/chamados/" + id;
     }
 
+    @GetMapping("/tecnico/chamados/{id}/concluir")
+    public String paginaConclusao(
+            @PathVariable("id") Long id,
+            HttpSession session,
+            Model model,
+            RedirectAttributes redirectAttributes) {
+
+        Long usuarioId = (Long) session.getAttribute("usuarioId");
+        String usuarioNome = (String) session.getAttribute("usuarioNome");
+        String usuarioPerfil = (String) session.getAttribute("usuarioPerfil");
+
+        if (usuarioId == null || !"TECNICO".equals(usuarioPerfil)) {
+            return "redirect:/";
+        }
+
+        Usuario tecnico = usuarioRepository.findById(usuarioId)
+                .orElse(null);
+
+        if (tecnico == null || !"TECNICO".equals(tecnico.getPerfil())) {
+            session.invalidate();
+            return "redirect:/";
+        }
+
+        Chamado chamado = chamadoRepository.findById(id)
+                .orElse(null);
+
+        if (chamado == null) {
+            return "redirect:/tecnico";
+        }
+
+        if (!"EM_ANDAMENTO".equals(chamado.getStatus())
+                || chamado.getTecnico() == null
+                || !usuarioId.equals(chamado.getTecnico().getId())) {
+
+            redirectAttributes.addFlashAttribute(
+                    "erro", "Você não pode concluir este chamado."
+            );
+
+            return "redirect:/tecnico/chamados/" + id;
+        }
+
+        model.addAttribute("nomeTecnico", usuarioNome);
+        model.addAttribute("chamado", chamado);
+
+        return "concluir-chamado";
+    }
 
     @PostMapping("/tecnico/chamados/{id}/concluir")
     public String concluirChamado(
@@ -264,7 +310,7 @@ public class PainelTecnicoController {
                     "erro", "Informe uma solução de até 2000 caracteres."
             );
 
-            return "redirect:/tecnico/chamados/" + id;
+            return "redirect:/tecnico/chamados/" + id + "/concluir";
         }
 
         chamado.setSolucao(solucao.trim());

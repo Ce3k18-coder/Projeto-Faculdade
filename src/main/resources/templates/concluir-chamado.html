@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Concluir Chamado - UNINOVE</title>
+    <link rel="stylesheet" th:href="@{/css/painel.css}">
+</head>
+<body>
+
+<header class="cabecalho">
+    <div class="marca">
+        <img th:src="@{/images/Logo-uninove.png}" alt="UNINOVE">
+        <span>Sistema de Chamados TI</span>
+    </div>
+
+    <div class="usuario">
+        <span th:text="${nomeTecnico}">Técnico</span>
+
+        <form th:action="@{/logout}" method="post" class="form-logout">
+            <button type="submit" class="botao-logout">Sair</button>
+        </form>
+    </div>
+</header>
+
+<main class="conteudo">
+
+    <div class="titulo-pagina">
+        <div>
+            <h1>Concluir chamado</h1>
+            <p>Registre a solução aplicada para finalizar o atendimento.</p>
+        </div>
+    </div>
+
+    <section class="historico">
+
+        <h2>Informações do chamado</h2>
+
+        <p>
+            <strong>Aluno:</strong>
+            <span th:text="${chamado.aluno.nome}"></span>
+        </p>
+
+        <p>
+            <strong>Equipamento:</strong>
+            <span th:text="${chamado.equipamento}"></span>
+        </p>
+
+        <p>
+            <strong>Tipo de problema:</strong>
+            <span th:text="${chamado.tipoProblema}"></span>
+        </p>
+
+        <p>
+            <strong>Descrição do problema:</strong>
+            <span th:text="${chamado.descricao}"></span>
+        </p>
+
+        <p>
+            <strong>Status:</strong>
+            <span class="status-chamado status-andamento">
+                Em andamento
+            </span>
+        </p>
+
+    </section>
+
+    <section class="historico secao-conclusao">
+
+        <h2>Solução do atendimento</h2>
+
+        <p>Descreva os procedimentos realizados e a solução aplicada ao problema.</p>
+
+        <p th:if="${erro}"
+           th:text="${erro}"
+           class="mensagem-erro">
+        </p>
+
+        <form th:action="@{/tecnico/chamados/{id}/concluir(id=${chamado.id})}"
+              method="post"
+              class="form-conclusao">
+
+            <label for="solucao">
+                <strong>Descrição da solução</strong>
+            </label>
+
+            <textarea id="solucao"
+                      name="solucao"
+                      rows="8"
+                      maxlength="2000"
+                      placeholder="Informe detalhadamente a solução aplicada..."
+                      required></textarea>
+
+            <div class="contador-caracteres">
+                <span id="contador">0</span>/2000 caracteres
+            </div>
+
+            <div class="aviso-conclusao">
+                <strong>Atenção:</strong>
+                ao confirmar, o chamado será finalizado e não será possível
+                registrar novos trâmites.
+            </div>
+
+            <div class="acoes-conclusao">
+
+                <a th:href="@{/tecnico/chamados/{id}(id=${chamado.id})}"
+                   class="botao-cancelar">
+                    Cancelar
+                </a>
+
+                <button type="submit" class="botao-confirmar-conclusao">
+                    Confirmar conclusão
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</main>
+
+<script>
+    const solucao = document.getElementById("solucao");
+    const contador = document.getElementById("contador");
+
+    solucao.addEventListener("input", function () {
+        contador.textContent = solucao.value.length;
+    });
+</script>
+
+</body>
+</html>

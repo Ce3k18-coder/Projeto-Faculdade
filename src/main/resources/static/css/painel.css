@@ -306,3 +306,121 @@ td {
 .botao-logout:hover {
     text-decoration: underline;
 }
+
+/* Página de conclusão do chamado */
+
+.secao-conclusao {
+    margin-top: 24px;
+}
+
+.form-conclusao {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 20px;
+}
+
+.form-conclusao label {
+    color: #1e293b;
+    font-size: 14px;
+}
+
+.form-conclusao textarea {
+    width: 100%;
+    min-height: 180px;
+    padding: 16px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #f8fafc;
+    color: #1e293b;
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 1.6;
+    resize: vertical;
+    box-sizing: border-box;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-conclusao textarea:focus {
+    outline: none;
+    border-color: #2563eb;
+    background: #ffffff;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+}
+
+.contador-caracteres {
+    text-align: right;
+    font-size: 12px;
+    color: #64748b;
+}
+
+.aviso-conclusao {
+    padding: 16px;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-left: 4px solid #f59e0b;
+    border-radius: 8px;
+    color: #92400e;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.acoes-conclusao {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 10px;
+}
+
+.acoes-conclusao .botao-cancelar,
+.botao-confirmar-conclusao {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.acoes-conclusao .botao-cancelar {
+    background: #ffffff;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+}
+
+.acoes-conclusao .botao-cancelar:hover {
+    background: #f1f5f9;
+}
+
+.botao-confirmar-conclusao {
+    background: linear-gradient(135deg, #16a34a, #15803d);
+    color: #ffffff;
+    border: none;
+    box-shadow: 0 4px 10px rgba(22, 163, 74, 0.2);
+}
+
+.botao-confirmar-conclusao:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(22, 163, 74, 0.3);
+}
+
+.botao-confirmar-conclusao:active {
+    transform: translateY(0);
+}
+
+@media (max-width: 600px) {
+    .acoes-conclusao {
+        flex-direction: column-reverse;
+    }
+
+    .acoes-conclusao .botao-cancelar,
+    .botao-confirmar-conclusao {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}

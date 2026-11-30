@@ -193,32 +193,13 @@
 
             <h3>Conclusão do atendimento</h3>
 
-            <form th:if="${chamado.status == 'EM_ANDAMENTO'
-                  and chamado.tecnico != null
-                  and chamado.tecnico.id == session.usuarioId}"
-                  th:action="@{/tecnico/chamados/{id}/concluir(id=${chamado.id})}"
-                  method="post"
-                  onsubmit="return confirm('Deseja realmente concluir este chamado?');">
-
-                <label for="solucao">
-                    <strong>Solução aplicada:</strong>
-                </label>
-
-                <textarea id="solucao"
-                          name="solucao"
-                          rows="5"
-                          maxlength="2000"
-                          placeholder="Descreva a solução definitiva do problema..."
-                          required
-                          style="width: 100%; margin: 10px 0; padding: 10px; box-sizing: border-box;"></textarea>
-
-                <button type="submit"
-                        class="botao-novo"
-                        style="background-color: #218838;">
-                    Concluir chamado
-                </button>
-
-            </form>
+            <a th:if="${chamado.status == 'EM_ANDAMENTO'
+        and chamado.tecnico != null
+        and chamado.tecnico.id == session.usuarioId}"
+               th:href="@{/tecnico/chamados/{id}/concluir(id=${chamado.id})}"
+               class="botao-confirmar-conclusao">
+                Concluir chamado
+            </a>
 
             <div th:if="${chamado.status == 'FINALIZADO'}">
 
