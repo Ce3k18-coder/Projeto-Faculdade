@@ -92,7 +92,6 @@
                 <table>
                     <thead>
                     <tr>
-                        <th>Número</th>
                         <th>Data</th>
                         <th>Aluno</th>
                         <th>Equipamento</th>
@@ -105,8 +104,6 @@
                     <tbody>
 
                     <tr th:each="chamado : ${filaAtendimento}">
-
-                        <td th:text="${chamado.id}"></td>
 
                         <td th:text="${#temporals.format(chamado.dataAbertura, 'dd/MM/yyyy HH:mm')}"></td>
 
@@ -138,7 +135,7 @@
                     </tr>
 
                     <tr th:if="${#lists.isEmpty(filaAtendimento)}">
-                        <td colspan="7" class="sem-chamados">
+                        <td colspan="6" class="sem-chamados">
                             Nenhum chamado pendente de atendimento.
                         </td>
                     </tr>
@@ -159,7 +156,6 @@
                 <table>
                     <thead>
                     <tr>
-                        <th>Número</th>
                         <th>Data de abertura</th>
                         <th>Data de conclusão</th>
                         <th>Aluno</th>
@@ -173,8 +169,6 @@
                     <tbody>
 
                     <tr th:each="chamado : ${historicoFinalizados}">
-
-                        <td th:text="${chamado.id}"></td>
 
                         <td th:text="${#temporals.format(chamado.dataAbertura, 'dd/MM/yyyy HH:mm')}"></td>
 
@@ -204,7 +198,7 @@
                     </tr>
 
                     <tr th:if="${#lists.isEmpty(historicoFinalizados)}">
-                        <td colspan="8" class="sem-chamados">
+                        <td colspan="7" class="sem-chamados">
                             Nenhum chamado finalizado até o momento.
                         </td>
                     </tr>

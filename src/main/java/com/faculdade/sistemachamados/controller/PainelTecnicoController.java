@@ -211,7 +211,7 @@ public class PainelTecnicoController {
         tramitacaoRepository.save(tramitacao);
 
         redirectAttributes.addFlashAttribute(
-                "sucesso", "Tramitação registrada com sucesso."
+                "sucesso", "Trâmite registrado com sucesso."
         );
 
         return "redirect:/tecnico/chamados/" + id;

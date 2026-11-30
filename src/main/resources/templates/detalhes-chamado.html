@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -27,9 +26,7 @@
 
     <div class="titulo-pagina">
         <div>
-            <h1 th:text="|Detalhes do chamado #${chamado.id}|">
-                Detalhes do chamado
-            </h1>
+            <h1>Detalhes do chamado</h1>
 
             <p>Consulte as informações e acompanhe o atendimento.</p>
         </div>
@@ -49,7 +46,21 @@
 
         <p>
             <strong>Status:</strong>
-            <span th:text="${chamado.status}"></span>
+
+            <span th:if="${chamado.status == 'ABERTO'}"
+                  class="status-chamado status-aberto">
+                Aberto
+            </span>
+
+            <span th:if="${chamado.status == 'EM_ANDAMENTO'}"
+                  class="status-chamado status-andamento">
+                Em andamento
+            </span>
+
+            <span th:if="${chamado.status == 'FINALIZADO'}"
+                  class="status-chamado status-finalizado">
+                Finalizado
+            </span>
         </p>
     </section>
 
@@ -104,6 +115,10 @@
     <section class="historico">
         <h2>Atendimento</h2>
 
+        <p>
+            <strong>Técnico responsável:</strong>
+            <span th:text="${chamado.tecnico != null ? chamado.tecnico.nome : 'Aguardando atendimento'}"></span>
+        </p>
 
         <div th:if="${sucesso}" th:text="${sucesso}"
              style="color: green; margin-bottom: 15px;">
@@ -112,56 +127,6 @@
         <div th:if="${erro}" th:text="${erro}"
              style="color: red; margin-bottom: 15px;">
         </div>
-
-        <form th:if="${chamado.status == 'EM_ANDAMENTO'
-              and chamado.tecnico != null
-              and chamado.tecnico.id == session.usuarioId}"
-              th:action="@{/tecnico/chamados/{id}/tramitar(id=${chamado.id})}"
-              method="post">
-
-            <label for="descricao">
-                <strong>Descrição do atendimento:</strong>
-            </label>
-
-            <textarea id="descricao"
-                      name="descricao"
-                      rows="5"
-                      maxlength="2000"
-                      placeholder="Descreva o procedimento realizado..."
-                      required
-                      style="width: 100%; margin: 10px 0; padding: 10px; box-sizing: border-box;">
-    </textarea>
-
-            <button type="submit" class="botao-novo">
-                Registrar tramitação
-            </button>
-
-        </form>
-
-        <div style="margin-top: 25px;">
-
-            <h3>Histórico de tramitações</h3>
-
-            <p th:if="${#lists.isEmpty(tramitacoes)}">
-                Nenhuma tramitação registrada até o momento.
-            </p>
-
-            <div th:each="tramitacao : ${tramitacoes}"
-                 style="border-bottom: 1px solid #ddd; padding: 15px 0;">
-
-                <strong th:text="${tramitacao.tecnico.nome}"></strong>
-
-                <span th:text="${#temporals.format(tramitacao.dataTramitacao, 'dd/MM/yyyy HH:mm')}">
-        </span>
-
-                <p th:text="${tramitacao.descricao}"
-                   style="white-space: pre-wrap;">
-                </p>
-
-            </div>
-
-        </div>
-
 
         <form th:if="${chamado.status == 'ABERTO'}"
               th:action="@{/tecnico/chamados/{id}/assumir(id=${chamado.id})}"
@@ -173,11 +138,56 @@
 
         </form>
 
-        <p>
-            <strong>Técnico responsável:</strong>
-            <span th:text="${chamado.tecnico != null ? chamado.tecnico.nome : 'Aguardando atendimento'}"></span>
-        </p>
+        <div style="margin-top: 25px;">
 
+            <h3>Histórico de trâmites</h3>
+
+            <p th:if="${#lists.isEmpty(tramitacoes)}">
+                Nenhum trâmite registrado até o momento.
+            </p>
+
+            <div th:each="tramitacao : ${tramitacoes}"
+                 style="border-bottom: 1px solid #ddd; padding: 15px 0;">
+
+                <strong th:text="${tramitacao.tecnico.nome}"></strong>
+
+                <span th:text="${#temporals.format(tramitacao.dataTramitacao, 'dd/MM/yyyy HH:mm')}">
+                </span>
+
+                <p th:text="${tramitacao.descricao}"
+                   style="white-space: pre-wrap;">
+                </p>
+
+            </div>
+
+        </div>
+
+        <form th:if="${chamado.status == 'EM_ANDAMENTO'
+              and chamado.tecnico != null
+              and chamado.tecnico.id == session.usuarioId}"
+              th:action="@{/tecnico/chamados/{id}/tramitar(id=${chamado.id})}"
+              method="post"
+              style="margin-top: 25px;">
+
+            <h3>Registrar novo trâmite</h3>
+
+            <label for="descricao">
+                <strong>Descrição do trâmite:</strong>
+            </label>
+
+            <textarea id="descricao"
+                      name="descricao"
+                      rows="5"
+                      maxlength="2000"
+                      placeholder="Descreva o procedimento realizado..."
+                      required
+                      style="width: 100%; margin: 10px 0; padding: 10px; box-sizing: border-box;"></textarea>
+
+            <button type="submit" class="botao-novo">
+                Registrar trâmite
+            </button>
+
+        </form>
 
         <div style="margin-top: 25px;">
 
@@ -219,8 +229,8 @@
                 <p>
                     <strong>Data de conclusão:</strong>
                     <span th:text="${chamado.dataConclusao != null
-                ? #temporals.format(chamado.dataConclusao, 'dd/MM/yyyy HH:mm')
-                : 'Não registrada'}"></span>
+                    ? #temporals.format(chamado.dataConclusao, 'dd/MM/yyyy HH:mm')
+                    : 'Não registrada'}"></span>
                 </p>
 
                 <p><strong>Solução aplicada:</strong></p>
