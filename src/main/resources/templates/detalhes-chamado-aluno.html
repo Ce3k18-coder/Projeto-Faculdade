@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalhes do Chamado - UNINOVE</title>
+    <link rel="stylesheet" th:href="@{/css/painel.css}">
+</head>
+<body>
+
+<header class="cabecalho">
+    <div class="marca">
+        <img th:src="@{/images/Logo-uninove.png}" alt="UNINOVE">
+        <span>Sistema de Chamados TI</span>
+    </div>
+
+    <div class="usuario">
+        <span th:text="${nomeAluno}">Aluno</span>
+
+        <form th:action="@{/logout}" method="post" class="form-logout">
+            <button type="submit" class="botao-logout">Sair</button>
+        </form>
+    </div>
+</header>
+
+<main class="conteudo">
+
+    <div class="titulo-pagina">
+        <div>
+            <h1>Detalhes do chamado</h1>
+            <p>Acompanhe as informações e o andamento da sua solicitação.</p>
+        </div>
+
+        <a th:href="@{/aluno}" class="botao-novo">
+            Voltar aos meus chamados
+        </a>
+    </div>
+
+    <section class="historico">
+
+        <h2>Informações do chamado</h2>
+
+        <p>
+            <strong>Data de abertura:</strong>
+            <span th:text="${#temporals.format(chamado.dataAbertura, 'dd/MM/yyyy HH:mm')}"></span>
+        </p>
+
+        <p>
+            <strong>Equipamento:</strong>
+            <span th:text="${chamado.equipamento}"></span>
+        </p>
+
+        <p>
+            <strong>Tipo de problema:</strong>
+            <span th:text="${chamado.tipoProblema}"></span>
+        </p>
+
+        <p>
+            <strong>Unidade:</strong>
+            <span th:text="${chamado.unidade}"></span>
+        </p>
+
+        <p>
+            <strong>Setor:</strong>
+            <span th:text="${chamado.setor}"></span>
+        </p>
+
+        <p>
+            <strong>Pessoa de contato:</strong>
+            <span th:text="${chamado.pessoaContato}"></span>
+        </p>
+
+        <p>
+            <strong>Telefone:</strong>
+            <span th:text="${chamado.telefone}"></span>
+        </p>
+
+        <p>
+            <strong>Status:</strong>
+
+            <span th:if="${chamado.status == 'ABERTO'}"
+                  class="status-chamado status-aberto">
+                Aberto
+            </span>
+
+            <span th:if="${chamado.status == 'EM_ANDAMENTO'}"
+                  class="status-chamado status-andamento">
+                Em andamento
+            </span>
+
+            <span th:if="${chamado.status == 'FINALIZADO'}"
+                  class="status-chamado status-finalizado">
+                Finalizado
+            </span>
+        </p>
+
+        <h3>Descrição do problema</h3>
+
+        <p th:text="${chamado.descricao}"
+           style="white-space: pre-wrap; overflow-wrap: anywhere;"></p>
+
+    </section>
+
+    <section class="historico" style="margin-top: 24px;">
+
+        <h2>Acompanhamento do atendimento</h2>
+
+        <p>
+            <strong>Técnico responsável:</strong>
+
+            <span th:if="${chamado.tecnico != null}"
+                  th:text="${chamado.tecnico.nome}">
+            </span>
+
+            <span th:if="${chamado.tecnico == null}">
+                Aguardando atribuição de um técnico
+            </span>
+        </p>
+
+        <div th:if="${chamado.status == 'ABERTO'}"
+             class="aviso-conclusao">
+
+            Seu chamado foi registrado e está aguardando atendimento.
+
+        </div>
+
+        <h3 style="margin-top: 25px;">Histórico de trâmites</h3>
+
+        <p th:if="${tramitacoes == null or #lists.isEmpty(tramitacoes)}"
+           style="color: #64748b;">
+
+            Nenhum trâmite registrado até o momento.
+
+        </p>
+
+        <div th:each="tramitacao : ${tramitacoes}"
+             class="tramite-aluno">
+
+            <div class="tramite-aluno-cabecalho">
+
+                <strong th:text="${tramitacao.tecnico.nome}"></strong>
+
+                <span th:text="${#temporals.format(tramitacao.dataTramitacao, 'dd/MM/yyyy HH:mm')}"></span>
+
+            </div>
+
+            <p th:text="${tramitacao.descricao}"></p>
+
+        </div>
+
+    </section>
+
+    <section th:if="${chamado.status == 'FINALIZADO'}"
+             class="historico solucao-aluno"
+             style="margin-top: 24px;">
+
+        <h2>Conclusão do atendimento</h2>
+
+        <p class="mensagem-chamado-finalizado">
+            Chamado finalizado com sucesso
+        </p>
+
+        <p>
+            <strong>Data de conclusão:</strong>
+
+            <span th:if="${chamado.dataConclusao != null}"
+                  th:text="${#temporals.format(chamado.dataConclusao, 'dd/MM/yyyy HH:mm')}">
+            </span>
+        </p>
+
+        <h3>Solução aplicada</h3>
+
+        <div class="descricao-solucao-aluno"
+             th:text="${chamado.solucao}">
+        </div>
+
+    </section>
+
+</main>
+
+</body>
+</html>

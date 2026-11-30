@@ -424,3 +424,84 @@ td {
         box-sizing: border-box;
     }
 }
+
+/* Página de detalhes do chamado - Aluno */
+
+.tramite-aluno {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #2563eb;
+    border-radius: 8px;
+    padding: 16px;
+    margin-top: 14px;
+    transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tramite-aluno:hover {
+    background: #f1f5f9;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+}
+
+.tramite-aluno-cabecalho {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.tramite-aluno-cabecalho strong {
+    color: #1e40af;
+    font-size: 14px;
+}
+
+.tramite-aluno-cabecalho span {
+    color: #64748b;
+    font-size: 12px;
+}
+
+.tramite-aluno p {
+    margin: 0;
+    color: #334155;
+    font-size: 14px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.solucao-aluno {
+    border-top: 4px solid #16a34a;
+}
+
+.mensagem-chamado-finalizado {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 8px;
+    padding: 14px;
+    color: #15803d;
+    font-weight: 600;
+}
+
+.descricao-solucao-aluno {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 18px;
+    color: #334155;
+    font-size: 15px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+    .tramite-aluno-cabecalho {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .tramite-aluno {
+        padding: 12px;
+    }
+}

@@ -68,6 +68,7 @@
           <th>Equipamento</th>
           <th>Problema</th>
           <th>Status</th>
+          <th>Ação</th>
         </tr>
         </thead>
 
@@ -97,10 +98,17 @@
             </span>
           </td>
 
+          <td>
+            <a class="link-visualizar"
+               th:href="@{/aluno/chamados/{id}(id=${chamado.id})}">
+              Visualizar
+            </a>
+          </td>
+
         </tr>
 
         <tr th:if="${chamados == null or #lists.isEmpty(chamados)}">
-          <td colspan="4" class="sem-chamados">
+          <td colspan="5" class="sem-chamados">
             Você ainda não possui chamados cadastrados.
           </td>
         </tr>

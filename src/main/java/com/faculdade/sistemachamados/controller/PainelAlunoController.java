@@ -13,6 +13,9 @@ import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import com.faculdade.sistemachamados.model.Tramitacao;
+import com.faculdade.sistemachamados.repository.TramitacaoRepository;
 
 import java.util.List;
 
@@ -21,13 +24,16 @@ public class PainelAlunoController {
 
     private final ChamadoRepository chamadoRepository;
     private final UsuarioRepository usuarioRepository;
+    private final TramitacaoRepository tramitacaoRepository;
 
     public PainelAlunoController(
             ChamadoRepository chamadoRepository,
-            UsuarioRepository usuarioRepository) {
+            UsuarioRepository usuarioRepository,
+            TramitacaoRepository tramitacaoRepository) {
 
         this.chamadoRepository = chamadoRepository;
         this.usuarioRepository = usuarioRepository;
+        this.tramitacaoRepository = tramitacaoRepository;
     }
 
     @GetMapping("/aluno")
@@ -125,5 +131,38 @@ public class PainelAlunoController {
         return "redirect:/aluno";
     }
 
+    @GetMapping("/aluno/chamados/{id}")
+    public String visualizarChamado(
+            @PathVariable("id") Long id,
+            HttpSession session,
+            Model model) {
+
+        Long usuarioId = (Long) session.getAttribute("usuarioId");
+        String usuarioNome = (String) session.getAttribute("usuarioNome");
+        String usuarioPerfil = (String) session.getAttribute("usuarioPerfil");
+
+        if (usuarioId == null || !"ALUNO".equals(usuarioPerfil)) {
+            return "redirect:/";
+        }
+
+        Chamado chamado = chamadoRepository.findById(id)
+                .orElse(null);
+
+        if (chamado == null
+                || !usuarioId.equals(chamado.getAluno().getId())) {
+            return "redirect:/aluno";
+        }
+
+        model.addAttribute("nomeAluno", usuarioNome);
+        model.addAttribute("chamado", chamado);
+
+        List<Tramitacao> tramitacoes =
+                tramitacaoRepository
+                        .findByChamadoIdOrderByDataTramitacaoAsc(id);
+
+        model.addAttribute("tramitacoes", tramitacoes);
+
+        return "detalhes-chamado-aluno";
+    }
 
 }
