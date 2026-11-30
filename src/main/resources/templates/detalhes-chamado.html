@@ -57,6 +57,11 @@
                 Em andamento
             </span>
 
+            <span th:if="${chamado.status == 'EM_ESPERA'}"
+                  class="status-chamado status-espera">
+    Em espera
+</span>
+
             <span th:if="${chamado.status == 'FINALIZADO'}"
                   class="status-chamado status-finalizado">
                 Finalizado
@@ -188,6 +193,110 @@
             </button>
 
         </form>
+
+        <div class="gerenciar-atendimento"
+             th:if="${chamado.tecnico != null
+          and chamado.tecnico.id == session.usuarioId
+          and (chamado.status == 'EM_ANDAMENTO'
+          or chamado.status == 'EM_ESPERA')}">
+
+            <h3>Gerenciar atendimento</h3>
+
+            <div th:if="${chamado.status == 'EM_ANDAMENTO'}">
+
+                <button type="button"
+                        class="botao-espera"
+                        onclick="document.getElementById('modal-espera').showModal()">
+                    Colocar em espera
+                </button>
+
+                <dialog id="modal-espera" class="modal-espera">
+
+                    <div class="modal-espera-cabecalho">
+
+                        <h2>Colocar chamado em espera</h2>
+
+                        <button type="button"
+                                class="fechar-modal-espera"
+                                aria-label="Fechar"
+                                onclick="document.getElementById('modal-espera').close()">
+                            &times;
+                        </button>
+
+                    </div>
+
+                    <p class="orientacao-espera">
+                        Informe o motivo da interrupção temporária do atendimento.
+                    </p>
+
+                    <form th:action="@{/tecnico/chamados/{id}/espera(id=${chamado.id})}"
+                          method="post"
+                          class="form-espera">
+
+                        <label for="motivo">
+                            <strong>Motivo da espera:</strong>
+                        </label>
+
+                        <textarea id="motivo"
+                                  name="motivo"
+                                  rows="5"
+                                  maxlength="1900"
+                                  placeholder="Descreva o motivo da espera..."
+                                  oninput="document.getElementById('contador-espera').textContent = this.value.length"
+                                  required></textarea>
+
+                        <div class="contador-caracteres">
+                            <span id="contador-espera">0</span>/1900 caracteres
+                        </div>
+
+                        <div class="aviso-espera">
+                            O motivo será registrado automaticamente
+                            no histórico de trâmites.
+                        </div>
+
+                        <div class="acoes-espera">
+
+                            <button type="button"
+                                    class="botao-cancelar-espera"
+                                    onclick="document.getElementById('modal-espera').close()">
+                                Cancelar
+                            </button>
+
+                            <button type="submit" class="botao-espera">
+                                Confirmar espera
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </dialog>
+
+            </div>
+
+            <div th:if="${chamado.status == 'EM_ESPERA'}">
+
+                <div class="aviso-espera">
+
+                    <strong>Atendimento em espera</strong>
+
+                    <p>O atendimento está temporariamente pausado.
+                        Retome o chamado para continuar.</p>
+
+                </div>
+
+                <form th:action="@{/tecnico/chamados/{id}/retomar(id=${chamado.id})}"
+                      method="post">
+
+                    <button type="submit" class="botao-retomar">
+                        Retomar atendimento
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
 
         <div style="margin-top: 25px;">
 

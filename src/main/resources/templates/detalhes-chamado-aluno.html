@@ -88,6 +88,11 @@
                 Em andamento
             </span>
 
+            <span th:if="${chamado.status == 'EM_ESPERA'}"
+                  class="status-chamado status-espera">
+    Em espera
+</span>
+
             <span th:if="${chamado.status == 'FINALIZADO'}"
                   class="status-chamado status-finalizado">
                 Finalizado
@@ -121,6 +126,17 @@
              class="aviso-conclusao">
 
             Seu chamado foi registrado e está aguardando atendimento.
+
+        </div>
+
+        <div th:if="${chamado.status == 'EM_ESPERA'}"
+             class="aviso-espera">
+
+            <strong>Atendimento em espera</strong>
+
+            <p>Seu atendimento está temporariamente pausado.
+                Consulte o histórico de trâmites para verificar
+                o motivo da espera.</p>
 
         </div>
 

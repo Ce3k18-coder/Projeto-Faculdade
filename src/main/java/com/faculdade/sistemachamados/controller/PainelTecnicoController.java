@@ -57,6 +57,10 @@ public class PainelTecnicoController {
                 .filter(c -> "EM_ANDAMENTO".equals(c.getStatus()))
                 .count();
 
+        long espera = chamados.stream()
+                .filter(c -> "EM_ESPERA".equals(c.getStatus()))
+                .count();
+
         long finalizados = chamados.stream()
                 .filter(c -> "FINALIZADO".equals(c.getStatus()))
                 .count();
@@ -64,7 +68,8 @@ public class PainelTecnicoController {
         model.addAttribute("nomeTecnico", usuarioNome);
         List<Chamado> filaAtendimento = chamados.stream()
                 .filter(c -> "ABERTO".equals(c.getStatus())
-                        || "EM_ANDAMENTO".equals(c.getStatus()))
+                        || "EM_ANDAMENTO".equals(c.getStatus())
+                        || "EM_ESPERA".equals(c.getStatus()))
                 .toList();
 
         List<Chamado> historicoFinalizados = chamados.stream()
@@ -76,6 +81,7 @@ public class PainelTecnicoController {
         model.addAttribute("totalChamados", chamados.size());
         model.addAttribute("chamadosAbertos", abertos);
         model.addAttribute("chamadosAndamento", andamento);
+        model.addAttribute("chamadosEspera", espera);
         model.addAttribute("chamadosFinalizados", finalizados);
 
         return "painel-tecnico";
@@ -321,6 +327,138 @@ public class PainelTecnicoController {
 
         redirectAttributes.addFlashAttribute(
                 "sucesso", "Chamado finalizado com sucesso."
+        );
+
+        return "redirect:/tecnico/chamados/" + id;
+    }
+
+    @PostMapping("/tecnico/chamados/{id}/espera")
+    @org.springframework.transaction.annotation.Transactional
+    public String colocarEmEspera(
+            @PathVariable("id") Long id,
+            @RequestParam("motivo") String motivo,
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
+
+        Long usuarioId = (Long) session.getAttribute("usuarioId");
+        String usuarioPerfil = (String) session.getAttribute("usuarioPerfil");
+
+        if (usuarioId == null || !"TECNICO".equals(usuarioPerfil)) {
+            return "redirect:/";
+        }
+
+        Usuario tecnico = usuarioRepository.findById(usuarioId)
+                .orElse(null);
+
+        if (tecnico == null || !"TECNICO".equals(tecnico.getPerfil())) {
+            session.invalidate();
+            return "redirect:/";
+        }
+
+        Chamado chamado = chamadoRepository.findById(id)
+                .orElse(null);
+
+        if (chamado == null) {
+            return "redirect:/tecnico";
+        }
+
+        if (!"EM_ANDAMENTO".equals(chamado.getStatus())
+                || chamado.getTecnico() == null
+                || !usuarioId.equals(chamado.getTecnico().getId())) {
+
+            redirectAttributes.addFlashAttribute(
+                    "erro", "Você não pode colocar este chamado em espera."
+            );
+
+            return "redirect:/tecnico/chamados/" + id;
+        }
+
+        if (motivo.isBlank() || motivo.length() > 1900) {
+
+            redirectAttributes.addFlashAttribute(
+                    "erro", "Informe um motivo de até 1900 caracteres."
+            );
+
+            return "redirect:/tecnico/chamados/" + id;
+        }
+
+        chamado.setStatus("EM_ESPERA");
+
+        chamadoRepository.save(chamado);
+
+        Tramitacao tramitacao = new Tramitacao();
+
+        tramitacao.setChamado(chamado);
+        tramitacao.setTecnico(tecnico);
+        tramitacao.setDescricao(
+                "Chamado colocado em espera. Motivo: " + motivo.trim()
+        );
+        tramitacao.setDataTramitacao(DataHoraUtil.agora());
+
+        tramitacaoRepository.save(tramitacao);
+
+        redirectAttributes.addFlashAttribute(
+                "sucesso", "Chamado colocado em espera com sucesso."
+        );
+
+        return "redirect:/tecnico/chamados/" + id;
+    }
+
+    @PostMapping("/tecnico/chamados/{id}/retomar")
+    @org.springframework.transaction.annotation.Transactional
+    public String retomarAtendimento(
+            @PathVariable("id") Long id,
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
+
+        Long usuarioId = (Long) session.getAttribute("usuarioId");
+        String usuarioPerfil = (String) session.getAttribute("usuarioPerfil");
+
+        if (usuarioId == null || !"TECNICO".equals(usuarioPerfil)) {
+            return "redirect:/";
+        }
+
+        Usuario tecnico = usuarioRepository.findById(usuarioId)
+                .orElse(null);
+
+        if (tecnico == null || !"TECNICO".equals(tecnico.getPerfil())) {
+            session.invalidate();
+            return "redirect:/";
+        }
+
+        Chamado chamado = chamadoRepository.findById(id)
+                .orElse(null);
+
+        if (chamado == null) {
+            return "redirect:/tecnico";
+        }
+
+        if (!"EM_ESPERA".equals(chamado.getStatus())
+                || chamado.getTecnico() == null
+                || !usuarioId.equals(chamado.getTecnico().getId())) {
+
+            redirectAttributes.addFlashAttribute(
+                    "erro", "Você não pode retomar este chamado."
+            );
+
+            return "redirect:/tecnico/chamados/" + id;
+        }
+
+        chamado.setStatus("EM_ANDAMENTO");
+
+        chamadoRepository.save(chamado);
+
+        Tramitacao tramitacao = new Tramitacao();
+
+        tramitacao.setChamado(chamado);
+        tramitacao.setTecnico(tecnico);
+        tramitacao.setDescricao("Atendimento retomado pelo técnico.");
+        tramitacao.setDataTramitacao(DataHoraUtil.agora());
+
+        tramitacaoRepository.save(tramitacao);
+
+        redirectAttributes.addFlashAttribute(
+                "sucesso", "Atendimento retomado com sucesso."
         );
 
         return "redirect:/tecnico/chamados/" + id;

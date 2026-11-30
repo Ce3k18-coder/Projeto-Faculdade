@@ -83,7 +83,7 @@ body {
 
 .resumo {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     gap: 20px;
     margin-bottom: 35px;
 }
@@ -503,5 +503,222 @@ td {
 
     .tramite-aluno {
         padding: 12px;
+    }
+}
+
+/* Gerenciamento do atendimento */
+
+.gerenciar-atendimento {
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid #e2e8f0;
+}
+
+/* Botões de espera e retomada */
+
+.botao-espera,
+.botao-retomar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.botao-espera {
+    background: linear-gradient(135deg, #f97316, #ea580c);
+    box-shadow: 0 4px 10px rgba(234, 88, 12, 0.2);
+}
+
+.botao-retomar {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.2);
+}
+
+.botao-espera:hover,
+.botao-retomar:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.05);
+}
+
+.botao-espera:active,
+.botao-retomar:active {
+    transform: translateY(0);
+}
+
+/* Janela modal de espera */
+
+.modal-espera {
+    width: 560px;
+    max-width: calc(100% - 32px);
+    max-height: calc(100dvh - 32px);
+    padding: 28px;
+    border: none;
+    border-radius: 16px;
+    background: #ffffff;
+    color: #1e293b;
+    box-sizing: border-box;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+    overflow-y: auto;
+}
+
+.modal-espera[open] {
+    animation: abrirModalEspera 0.25s ease;
+}
+
+.modal-espera::backdrop {
+    background: rgba(15, 23, 42, 0.6);
+    backdrop-filter: blur(4px);
+}
+
+@keyframes abrirModalEspera {
+    from {
+        opacity: 0;
+        transform: translateY(15px) scale(0.97);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.modal-espera-cabecalho {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.modal-espera-cabecalho h2 {
+    margin: 0;
+    font-size: 21px;
+    color: #1e293b;
+}
+
+.fechar-modal-espera {
+    background: #f1f5f9;
+    border: none;
+    border-radius: 50%;
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    font-size: 24px;
+    color: #64748b;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.fechar-modal-espera:hover {
+    background: #e2e8f0;
+}
+
+.orientacao-espera {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.form-espera {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.form-espera textarea {
+    width: 100%;
+    min-height: 140px;
+    padding: 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #f8fafc;
+    color: #1e293b;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.6;
+    resize: vertical;
+    box-sizing: border-box;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-espera textarea:focus {
+    outline: none;
+    border-color: #f97316;
+    background: #ffffff;
+    box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.12);
+}
+
+.aviso-espera {
+    padding: 15px;
+    margin-bottom: 12px;
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    border-left: 4px solid #f97316;
+    border-radius: 8px;
+    color: #9a3412;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.aviso-espera p {
+    margin: 6px 0 0;
+}
+
+.acoes-espera {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+.botao-cancelar-espera {
+    padding: 12px 24px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #475569;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.botao-cancelar-espera:hover {
+    background: #f1f5f9;
+}
+
+/* Indicador do status Em espera */
+
+.status-espera {
+    background: #ffedd5;
+    color: #c2410c;
+    border: 1px solid #fed7aa;
+}
+
+@media (max-width: 600px) {
+    .modal-espera {
+        padding: 20px;
+    }
+
+    .acoes-espera {
+        flex-direction: column-reverse;
+    }
+
+    .acoes-espera button {
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .modal-espera[open] {
+        animation: none;
     }
 }

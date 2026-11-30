@@ -49,6 +49,11 @@
         </div>
 
         <div class="cartao">
+            <span>Em espera</span>
+            <strong th:text="${chamadosEspera}">0</strong>
+        </div>
+
+        <div class="cartao">
             <span>Finalizados</span>
             <strong th:text="${chamadosFinalizados}">0</strong>
         </div>
@@ -123,6 +128,10 @@
                                   class="status-chamado status-andamento">
                                 Em andamento
                             </span>
+                            <span th:if="${chamado.status == 'EM_ESPERA'}"
+                                  class="status-chamado status-espera">
+    Em espera
+</span>
                         </td>
 
                         <td>

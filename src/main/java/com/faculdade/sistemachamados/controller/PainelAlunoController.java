@@ -58,6 +58,10 @@ public class PainelAlunoController {
                 .filter(c -> "EM_ANDAMENTO".equals(c.getStatus()))
                 .count();
 
+        long espera = chamados.stream()
+                .filter(c -> "EM_ESPERA".equals(c.getStatus()))
+                .count();
+
         long finalizados = chamados.stream()
                 .filter(c -> "FINALIZADO".equals(c.getStatus()))
                 .count();
@@ -67,6 +71,7 @@ public class PainelAlunoController {
         model.addAttribute("totalChamados", chamados.size());
         model.addAttribute("chamadosAbertos", abertos);
         model.addAttribute("chamadosAndamento", andamento);
+        model.addAttribute("chamadosEspera", espera);
         model.addAttribute("chamadosFinalizados", finalizados);
 
         return "painel-aluno";
