@@ -5,7 +5,7 @@ import com.faculdade.sistemachamados.model.Usuario;
 import com.faculdade.sistemachamados.repository.UsuarioRepository;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import java.time.LocalDateTime;
+import com.faculdade.sistemachamados.util.DataHoraUtil;
 
 import com.faculdade.sistemachamados.model.Chamado;
 import com.faculdade.sistemachamados.repository.ChamadoRepository;
@@ -118,7 +118,7 @@ public class PainelAlunoController {
         chamado.setDescricao(descricao);
 
         chamado.setStatus("ABERTO");
-        chamado.setDataAbertura(LocalDateTime.now());
+        chamado.setDataAbertura(DataHoraUtil.agora());
 
         chamadoRepository.save(chamado);
 

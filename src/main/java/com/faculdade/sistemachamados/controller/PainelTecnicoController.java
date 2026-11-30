@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.time.LocalDateTime;
+import com.faculdade.sistemachamados.util.DataHoraUtil;
 import java.util.List;
 
 @Controller
@@ -206,7 +206,7 @@ public class PainelTecnicoController {
         tramitacao.setChamado(chamado);
         tramitacao.setTecnico(tecnico);
         tramitacao.setDescricao(descricao.trim());
-        tramitacao.setDataTramitacao(LocalDateTime.now());
+        tramitacao.setDataTramitacao(DataHoraUtil.agora());
 
         tramitacaoRepository.save(tramitacao);
 
@@ -269,7 +269,7 @@ public class PainelTecnicoController {
 
         chamado.setSolucao(solucao.trim());
         chamado.setStatus("FINALIZADO");
-        chamado.setDataConclusao(LocalDateTime.now());
+        chamado.setDataConclusao(DataHoraUtil.agora());
 
         chamadoRepository.save(chamado);
 
