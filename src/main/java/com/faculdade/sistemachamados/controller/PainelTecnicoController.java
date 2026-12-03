@@ -17,6 +17,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.faculdade.sistemachamados.util.DataHoraUtil;
+import com.faculdade.sistemachamados.util.SlaUtil;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Controller
@@ -84,6 +86,25 @@ public class PainelTecnicoController {
         model.addAttribute("chamadosEspera", espera);
         model.addAttribute("chamadosFinalizados", finalizados);
 
+        LocalDateTime agora = DataHoraUtil.agora();
+
+        java.util.Map<Long, Long> slaConsumidos =
+                new java.util.HashMap<>();
+
+        for (Chamado chamado : filaAtendimento) {
+
+            if (SlaUtil.possuiSla(chamado)) {
+
+                slaConsumidos.put(
+                        chamado.getId(),
+                        SlaUtil.calcularTempoConsumido(chamado, agora)
+                );
+            }
+        }
+
+        model.addAttribute("slaConsumidos", slaConsumidos);
+        model.addAttribute("slaHorarioServidor", agora.toString());
+
         return "painel-tecnico";
     }
 
@@ -116,13 +137,41 @@ public class PainelTecnicoController {
         model.addAttribute("chamado", chamado);
         model.addAttribute("tramitacoes", tramitacoes);
 
+        LocalDateTime agora = DataHoraUtil.agora();
+
+        boolean possuiSla = SlaUtil.possuiSla(chamado);
+
+        model.addAttribute("possuiSla", possuiSla);
+
+        if (possuiSla) {
+
+            model.addAttribute(
+                    "slaTempoConsumido",
+                    SlaUtil.calcularTempoConsumido(chamado, agora)
+            );
+
+            model.addAttribute(
+                    "slaTempoRestante",
+                    SlaUtil.calcularTempoRestante(chamado, agora)
+            );
+
+            model.addAttribute(
+                    "slaUltrapassado",
+                    SlaUtil.slaUltrapassado(chamado, agora)
+            );
+
+            model.addAttribute("slaHorarioServidor", agora.toString());
+        }
+
         return "detalhes-chamado";
     }
 
     @PostMapping("/tecnico/chamados/{id}/assumir")
     public String assumirChamado(
             @PathVariable("id") Long id,
-            HttpSession session) {
+            @RequestParam("prioridade") String prioridade,
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
 
         Long usuarioId = (Long) session.getAttribute("usuarioId");
         String usuarioPerfil = (String) session.getAttribute("usuarioPerfil");
@@ -149,8 +198,30 @@ public class PainelTecnicoController {
         if ("ABERTO".equals(chamado.getStatus())
                 && chamado.getTecnico() == null) {
 
+            if (!"ALTA".equals(prioridade)
+                    && !"MEDIA".equals(prioridade)
+                    && !"BAIXA".equals(prioridade)) {
+
+                redirectAttributes.addFlashAttribute(
+                        "erro",
+                        "Selecione uma prioridade válida."
+                );
+
+                return "redirect:/tecnico/chamados/" + id;
+            }
+
+            LocalDateTime agora = DataHoraUtil.agora();
+
             chamado.setTecnico(tecnico);
             chamado.setStatus("EM_ANDAMENTO");
+
+            chamado.setPrioridade(prioridade);
+            chamado.setDataInicioAtendimento(agora);
+            chamado.setSlaLimiteSegundos(
+                    SlaUtil.obterLimiteSegundos(prioridade)
+            );
+            chamado.setSlaTempoConsumidoSegundos(0L);
+            chamado.setSlaInicioTrecho(agora);
 
             chamadoRepository.save(chamado);
         }
@@ -319,9 +390,20 @@ public class PainelTecnicoController {
             return "redirect:/tecnico/chamados/" + id + "/concluir";
         }
 
+        LocalDateTime agora = DataHoraUtil.agora();
+
+        if (SlaUtil.possuiSla(chamado)) {
+
+            long tempoConsumido =
+                    SlaUtil.calcularTempoConsumido(chamado, agora);
+
+            chamado.setSlaTempoConsumidoSegundos(tempoConsumido);
+            chamado.setSlaInicioTrecho(null);
+        }
+
         chamado.setSolucao(solucao.trim());
         chamado.setStatus("FINALIZADO");
-        chamado.setDataConclusao(DataHoraUtil.agora());
+        chamado.setDataConclusao(agora);
 
         chamadoRepository.save(chamado);
 
@@ -382,6 +464,17 @@ public class PainelTecnicoController {
             return "redirect:/tecnico/chamados/" + id;
         }
 
+        LocalDateTime agora = DataHoraUtil.agora();
+
+        if (SlaUtil.possuiSla(chamado)) {
+
+            long tempoConsumido =
+                    SlaUtil.calcularTempoConsumido(chamado, agora);
+
+            chamado.setSlaTempoConsumidoSegundos(tempoConsumido);
+            chamado.setSlaInicioTrecho(null);
+        }
+
         chamado.setStatus("EM_ESPERA");
 
         chamadoRepository.save(chamado);
@@ -393,7 +486,7 @@ public class PainelTecnicoController {
         tramitacao.setDescricao(
                 "Chamado colocado em espera. Motivo: " + motivo.trim()
         );
-        tramitacao.setDataTramitacao(DataHoraUtil.agora());
+        tramitacao.setDataTramitacao(agora);
 
         tramitacaoRepository.save(tramitacao);
 
@@ -444,6 +537,13 @@ public class PainelTecnicoController {
             return "redirect:/tecnico/chamados/" + id;
         }
 
+        LocalDateTime agora = DataHoraUtil.agora();
+
+        if (SlaUtil.possuiSla(chamado)) {
+
+            chamado.setSlaInicioTrecho(agora);
+        }
+
         chamado.setStatus("EM_ANDAMENTO");
 
         chamadoRepository.save(chamado);
@@ -453,7 +553,7 @@ public class PainelTecnicoController {
         tramitacao.setChamado(chamado);
         tramitacao.setTecnico(tecnico);
         tramitacao.setDescricao("Atendimento retomado pelo técnico.");
-        tramitacao.setDataTramitacao(DataHoraUtil.agora());
+        tramitacao.setDataTramitacao(agora);
 
         tramitacaoRepository.save(tramitacao);
 

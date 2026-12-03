@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -17,6 +16,7 @@
 
     <div class="usuario">
         <span th:text="${nomeTecnico}">Técnico</span>
+
         <form th:action="@{/logout}" method="post" class="form-logout">
             <button type="submit" class="botao-logout">Sair</button>
         </form>
@@ -33,6 +33,7 @@
     </div>
 
     <section class="resumo">
+
         <div class="cartao">
             <span>Total de chamados</span>
             <strong th:text="${totalChamados}">0</strong>
@@ -57,6 +58,7 @@
             <span>Finalizados</span>
             <strong th:text="${chamadosFinalizados}">0</strong>
         </div>
+
     </section>
 
     <section class="historico">
@@ -94,14 +96,18 @@
         <div id="conteudo-fila" class="conteudo-aba">
 
             <div class="tabela-responsiva">
+
                 <table>
+
                     <thead>
                     <tr>
                         <th>Data</th>
                         <th>Aluno</th>
                         <th>Equipamento</th>
                         <th>Problema</th>
+                        <th>Prioridade</th>
                         <th>Status</th>
+                        <th>SLA restante</th>
                         <th>Ação</th>
                     </tr>
                     </thead>
@@ -118,7 +124,29 @@
 
                         <td th:text="${chamado.tipoProblema}"></td>
 
+                        <!-- PRIORIDADE -->
+
                         <td>
+
+                            <span th:if="${chamado.prioridade != null}"
+                                  class="indicador-prioridade"
+                                  th:classappend="${chamado.prioridade == 'ALTA' ? 'prioridade-alta' :
+                                                  (chamado.prioridade == 'MEDIA' ? 'prioridade-media' :
+                                                  'prioridade-baixa')}"
+                                  th:text="${chamado.prioridade == 'ALTA' ? 'Alta' :
+                                            (chamado.prioridade == 'MEDIA' ? 'Média' : 'Baixa')}">
+                            </span>
+
+                            <span th:if="${chamado.prioridade == null}">
+                                —
+                            </span>
+
+                        </td>
+
+                        <!-- STATUS -->
+
+                        <td>
+
                             <span th:if="${chamado.status == 'ABERTO'}"
                                   class="status-chamado status-aberto">
                                 Aberto
@@ -128,29 +156,61 @@
                                   class="status-chamado status-andamento">
                                 Em andamento
                             </span>
+
                             <span th:if="${chamado.status == 'EM_ESPERA'}"
                                   class="status-chamado status-espera">
-    Em espera
-</span>
+                                Em espera
+                            </span>
+
                         </td>
 
+                        <!-- CRONÔMETRO DO SLA -->
+
                         <td>
+
+                            <span th:if="${chamado.slaLimiteSegundos != null
+                                          and chamado.slaTempoConsumidoSegundos != null}"
+                                  class="sla-tabela"
+                                  th:data-id="${chamado.id}"
+                                  th:data-status="${chamado.status}"
+                                  th:data-limite="${chamado.slaLimiteSegundos}"
+                                  th:data-consumido="${slaConsumidos.get(chamado.id)}"
+                                  th:data-horario="${slaHorarioServidor}">
+                                Calculando...
+                            </span>
+
+                            <span th:if="${chamado.slaLimiteSegundos == null
+                                          or chamado.slaTempoConsumidoSegundos == null}">
+                                —
+                            </span>
+
+                        </td>
+
+                        <!-- AÇÃO -->
+
+                        <td>
+
                             <a class="link-visualizar"
                                th:href="@{/tecnico/chamados/{id}(id=${chamado.id})}">
                                 Visualizar
                             </a>
+
                         </td>
 
                     </tr>
 
                     <tr th:if="${#lists.isEmpty(filaAtendimento)}">
-                        <td colspan="6" class="sem-chamados">
+
+                        <td colspan="8" class="sem-chamados">
                             Nenhum chamado pendente de atendimento.
                         </td>
+
                     </tr>
 
                     </tbody>
+
                 </table>
+
             </div>
 
         </div>
@@ -162,7 +222,9 @@
              hidden>
 
             <div class="tabela-responsiva">
+
                 <table>
+
                     <thead>
                     <tr>
                         <th>Data de abertura</th>
@@ -170,7 +232,9 @@
                         <th>Aluno</th>
                         <th>Equipamento</th>
                         <th>Problema</th>
+                        <th>Prioridade</th>
                         <th>Status</th>
+                        <th>Resultado SLA</th>
                         <th>Ação</th>
                     </tr>
                     </thead>
@@ -191,29 +255,86 @@
 
                         <td th:text="${chamado.tipoProblema}"></td>
 
+                        <!-- PRIORIDADE -->
+
                         <td>
+
+                            <span th:if="${chamado.prioridade != null}"
+                                  class="indicador-prioridade"
+                                  th:classappend="${chamado.prioridade == 'ALTA' ? 'prioridade-alta' :
+                                                  (chamado.prioridade == 'MEDIA' ? 'prioridade-media' :
+                                                  'prioridade-baixa')}"
+                                  th:text="${chamado.prioridade == 'ALTA' ? 'Alta' :
+                                            (chamado.prioridade == 'MEDIA' ? 'Média' : 'Baixa')}">
+                            </span>
+
+                            <span th:if="${chamado.prioridade == null}">
+                                —
+                            </span>
+
+                        </td>
+
+                        <!-- STATUS -->
+
+                        <td>
+
                             <span class="status-chamado status-finalizado">
                                 Finalizado
                             </span>
+
                         </td>
 
+                        <!-- RESULTADO DO SLA -->
+
                         <td>
+
+                            <span th:if="${chamado.slaLimiteSegundos != null
+                                          and chamado.slaTempoConsumidoSegundos != null}">
+
+                                <span th:if="${chamado.slaTempoConsumidoSegundos <= chamado.slaLimiteSegundos}"
+                                      class="resultado-sla sla-cumprido">
+                                    Dentro do SLA
+                                </span>
+
+                                <span th:if="${chamado.slaTempoConsumidoSegundos > chamado.slaLimiteSegundos}"
+                                      class="resultado-sla sla-descumprido">
+                                    Fora do SLA
+                                </span>
+
+                            </span>
+
+                            <span th:if="${chamado.slaLimiteSegundos == null
+                                          or chamado.slaTempoConsumidoSegundos == null}">
+                                —
+                            </span>
+
+                        </td>
+
+                        <!-- AÇÃO -->
+
+                        <td>
+
                             <a class="link-visualizar"
                                th:href="@{/tecnico/chamados/{id}(id=${chamado.id})}">
                                 Visualizar
                             </a>
+
                         </td>
 
                     </tr>
 
                     <tr th:if="${#lists.isEmpty(historicoFinalizados)}">
-                        <td colspan="7" class="sem-chamados">
+
+                        <td colspan="9" class="sem-chamados">
                             Nenhum chamado finalizado até o momento.
                         </td>
+
                     </tr>
 
                     </tbody>
+
                 </table>
+
             </div>
 
         </div>
@@ -223,6 +344,7 @@
 </main>
 
 <script>
+
     function alternarAba(aba) {
 
         document.getElementById('conteudo-fila').hidden =
@@ -237,7 +359,11 @@
         document.getElementById('aba-historico')
             .classList.toggle('ativa', aba === 'historico');
     }
+
 </script>
 
 </body>
+
+<script th:src="@{/js/sla-tabela.js}"></script>
+
 </html>

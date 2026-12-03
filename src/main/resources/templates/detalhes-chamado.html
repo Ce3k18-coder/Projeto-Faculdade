@@ -117,6 +117,92 @@
            style="white-space: pre-wrap;"></p>
     </section>
 
+    <section class="historico controle-sla"
+             th:if="${possuiSla}"
+             id="controle-sla"
+             th:data-limite="${chamado.slaLimiteSegundos}"
+             th:data-consumido="${slaTempoConsumido}"
+             th:data-restante="${slaTempoRestante}"
+             th:data-status="${chamado.status}"
+             th:data-horario="${slaHorarioServidor}">
+
+        <div class="sla-cabecalho">
+
+            <h2>Controle de SLA</h2>
+
+            <span class="indicador-prioridade"
+                  th:classappend="${chamado.prioridade == 'ALTA' ? 'prioridade-alta' :
+                              (chamado.prioridade == 'MEDIA' ? 'prioridade-media' :
+                              'prioridade-baixa')}"
+                  th:text="${chamado.prioridade == 'ALTA' ? 'Prioridade alta' :
+                        (chamado.prioridade == 'MEDIA' ? 'Prioridade média' :
+                        'Prioridade baixa')}">
+        </span>
+
+        </div>
+
+        <div class="sla-indicadores">
+
+            <div class="sla-indicador">
+                <span>Prazo definido</span>
+                <strong id="sla-limite">--:--:--</strong>
+            </div>
+
+            <div class="sla-indicador">
+                <span>Tempo consumido</span>
+                <strong id="sla-consumido">--:--:--</strong>
+            </div>
+
+            <div class="sla-indicador">
+                <span id="sla-titulo-restante">Tempo restante</span>
+                <strong id="sla-restante">--:--:--</strong>
+            </div>
+
+        </div>
+
+        <div class="sla-barra-progresso">
+            <div id="sla-barra-preenchimento"
+                 class="sla-barra-preenchimento">
+            </div>
+        </div>
+
+        <div class="sla-informacoes">
+
+        <span id="sla-percentual">
+            Calculando...
+        </span>
+
+            <span id="sla-situacao"
+                  class="sla-situacao">
+            Calculando...
+        </span>
+
+        </div>
+
+        <div class="sla-rodape">
+            Horário de contabilização: 08h às 17h, diariamente.
+        </div>
+
+    </section>
+
+    <section class="historico controle-sla"
+             th:if="${!possuiSla}">
+
+        <h2>Controle de SLA</h2>
+
+        <p class="sla-nao-definido"
+           th:if="${chamado.status == 'ABERTO'}">
+            O SLA será iniciado quando um técnico assumir
+            o chamado e definir sua prioridade.
+        </p>
+
+        <p class="sla-nao-definido"
+           th:if="${chamado.status != 'ABERTO'}">
+            Este chamado não possui SLA definido.
+        </p>
+
+    </section>
+
     <section class="historico">
         <h2>Atendimento</h2>
 
@@ -133,15 +219,116 @@
              style="color: red; margin-bottom: 15px;">
         </div>
 
-        <form th:if="${chamado.status == 'ABERTO'}"
-              th:action="@{/tecnico/chamados/{id}/assumir(id=${chamado.id})}"
-              method="post">
+        <div th:if="${chamado.status == 'ABERTO'}">
 
-            <button type="submit" class="botao-novo">
+            <button type="button"
+                    class="botao-novo"
+                    onclick="document.getElementById('modal-prioridade').showModal()">
                 Assumir chamado
             </button>
 
-        </form>
+            <dialog id="modal-prioridade"
+                    class="modal-espera modal-prioridade"
+                    aria-labelledby="titulo-modal-prioridade">
+
+                <div class="modal-espera-cabecalho">
+
+                    <h2 id="titulo-modal-prioridade">Assumir chamado</h2>
+
+                    <button type="button"
+                            class="fechar-modal-espera"
+                            aria-label="Fechar"
+                            onclick="document.getElementById('modal-prioridade').close()">
+                        &times;
+                    </button>
+
+                </div>
+
+                <p class="orientacao-espera">
+                    Selecione a prioridade do atendimento para definir
+                    o prazo do SLA.
+                </p>
+
+                <form th:action="@{/tecnico/chamados/{id}/assumir(id=${chamado.id})}"
+                      method="post"
+                      class="form-prioridade">
+
+                    <label class="opcao-prioridade prioridade-alta">
+
+                        <input type="radio"
+                               name="prioridade"
+                               value="ALTA"
+                               required>
+
+                        <div class="informacao-prioridade">
+                            <strong>Prioridade alta</strong>
+                            <span>Problemas críticos que exigem atendimento rápido.</span>
+                        </div>
+
+                        <span class="prazo-prioridade">4 horas</span>
+
+                    </label>
+
+                    <label class="opcao-prioridade prioridade-media">
+
+                        <input type="radio"
+                               name="prioridade"
+                               value="MEDIA"
+                               required>
+
+                        <div class="informacao-prioridade">
+                            <strong>Prioridade média</strong>
+                            <span>Problemas que impactam parcialmente as atividades.</span>
+                        </div>
+
+                        <span class="prazo-prioridade">6 horas</span>
+
+                    </label>
+
+                    <label class="opcao-prioridade prioridade-baixa">
+
+                        <input type="radio"
+                               name="prioridade"
+                               value="BAIXA"
+                               required>
+
+                        <div class="informacao-prioridade">
+                            <strong>Prioridade baixa</strong>
+                            <span>Solicitações sem impacto crítico nas atividades.</span>
+                        </div>
+
+                        <span class="prazo-prioridade">8 horas</span>
+
+                    </label>
+
+                    <div class="aviso-sla">
+                        <strong>Horário de contabilização do SLA</strong>
+
+                        <p>O prazo será contabilizado diariamente das
+                            08h às 17h, desconsiderando os períodos
+                            em que o chamado estiver em espera.</p>
+                    </div>
+
+                    <div class="acoes-espera">
+
+                        <button type="button"
+                                class="botao-cancelar-espera"
+                                onclick="document.getElementById('modal-prioridade').close()">
+                            Cancelar
+                        </button>
+
+                        <button type="submit"
+                                class="botao-confirmar-atendimento">
+                            Confirmar atendimento
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </dialog>
+
+        </div>
 
         <div style="margin-top: 25px;">
 
@@ -339,6 +526,8 @@
     </section>
 
 </main>
+
+<script th:src="@{/js/sla.js}"></script>
 
 </body>
 </html>

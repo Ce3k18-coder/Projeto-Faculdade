@@ -37,6 +37,16 @@ public class Chamado {
     @Column(length = 2000)
     private String solucao;
 
+    private String prioridade;
+
+    private LocalDateTime dataInicioAtendimento;
+
+    private Long slaLimiteSegundos;
+
+    private Long slaTempoConsumidoSegundos;
+
+    private LocalDateTime slaInicioTrecho;
+
     public Chamado() {
     }
 
@@ -150,5 +160,45 @@ public class Chamado {
 
     public void setDataConclusao(LocalDateTime dataConclusao) {
         this.dataConclusao = dataConclusao;
+    }
+
+    public String getPrioridade() {
+        return prioridade;
+    }
+
+    public void setPrioridade(String prioridade) {
+        this.prioridade = prioridade;
+    }
+
+    public LocalDateTime getDataInicioAtendimento() {
+        return dataInicioAtendimento;
+    }
+
+    public void setDataInicioAtendimento(LocalDateTime dataInicioAtendimento) {
+        this.dataInicioAtendimento = dataInicioAtendimento;
+    }
+
+    public Long getSlaLimiteSegundos() {
+        return slaLimiteSegundos;
+    }
+
+    public void setSlaLimiteSegundos(Long slaLimiteSegundos) {
+        this.slaLimiteSegundos = slaLimiteSegundos;
+    }
+
+    public Long getSlaTempoConsumidoSegundos() {
+        return slaTempoConsumidoSegundos;
+    }
+
+    public void setSlaTempoConsumidoSegundos(Long slaTempoConsumidoSegundos) {
+        this.slaTempoConsumidoSegundos = slaTempoConsumidoSegundos;
+    }
+
+    public LocalDateTime getSlaInicioTrecho() {
+        return slaInicioTrecho;
+    }
+
+    public void setSlaInicioTrecho(LocalDateTime slaInicioTrecho) {
+        this.slaInicioTrecho = slaInicioTrecho;
     }
 }
