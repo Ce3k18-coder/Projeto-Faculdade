@@ -1088,3 +1088,341 @@ td {
     background: #fee2e2;
     color: #dc2626;
 }
+
+/* ========================================
+   CHAT DO CHAMADO
+   ======================================== */
+
+.secao-chat {
+    margin-top: 24px;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid #dbe3ed;
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: 0 4px 15px rgba(15, 23, 42, 0.06);
+}
+
+.chat-cabecalho {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 24px;
+    background: linear-gradient(135deg, #172b4d, #254b80);
+    color: #ffffff;
+}
+
+.chat-cabecalho h2 {
+    margin: 0;
+    font-size: 20px;
+    color: #ffffff;
+}
+
+.chat-cabecalho p {
+    margin: 5px 0 0;
+    font-size: 13px;
+    color: #cbd5e1;
+}
+
+.chat-nao-lidas {
+    min-width: 26px;
+    height: 26px;
+    padding: 0 7px;
+    border-radius: 20px;
+    background: #ef4444;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.chat-nao-lidas[hidden],
+.chat-erro[hidden] {
+    display: none;
+}
+
+.chat-mensagens {
+    height: 350px;
+    overflow-y: auto;
+    padding: 22px;
+    background: #f1f5f9;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    scroll-behavior: smooth;
+}
+
+.chat-vazio {
+    margin: auto;
+    text-align: center;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.chat-linha {
+    display: flex;
+    width: 100%;
+    animation: entradaMensagem 0.2s ease;
+}
+
+.chat-propria {
+    justify-content: flex-end;
+}
+
+.chat-recebida {
+    justify-content: flex-start;
+}
+
+.chat-balao {
+    max-width: 78%;
+    min-width: 120px;
+    padding: 12px 16px;
+    border-radius: 14px;
+    box-shadow: 0 2px 5px rgba(15, 23, 42, 0.05);
+}
+
+.chat-propria .chat-balao {
+    background: #dbeafe;
+    border-bottom-right-radius: 4px;
+}
+
+.chat-recebida .chat-balao {
+    background: #ffffff;
+    border-bottom-left-radius: 4px;
+}
+
+.chat-remetente {
+    font-size: 12px;
+    font-weight: 700;
+    color: #2563eb;
+    margin-bottom: 6px;
+}
+
+.chat-texto-mensagem {
+    font-size: 14px;
+    color: #1e293b;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.chat-rodape-mensagem {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 7px;
+    margin-top: 8px;
+    font-size: 10px;
+    color: #64748b;
+}
+
+.chat-confirmacao {
+    font-size: 14px;
+    font-weight: 700;
+    color: #94a3b8;
+}
+
+.chat-confirmacao.chat-lida {
+    color: #2563eb;
+}
+
+.chat-formulario {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    border-top: 1px solid #e2e8f0;
+    background: #ffffff;
+}
+
+.chat-formulario textarea {
+    flex: 1;
+    min-width: 0;
+    min-height: 48px;
+    max-height: 120px;
+    padding: 12px 15px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #f8fafc;
+    color: #1e293b;
+    font-family: inherit;
+    font-size: 14px;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.chat-formulario textarea:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.chat-botao-enviar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.chat-botao-enviar:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+}
+
+.chat-botao-enviar:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.chat-aviso {
+    padding: 16px;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    color: #64748b;
+    text-align: center;
+    font-size: 13px;
+}
+
+.chat-erro {
+    margin: 12px 16px;
+    padding: 12px;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    background: #fef2f2;
+    color: #b91c1c;
+    font-size: 13px;
+}
+
+@keyframes entradaMensagem {
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 600px) {
+
+    .chat-mensagens {
+        height: 300px;
+        padding: 12px;
+    }
+
+    .chat-balao {
+        max-width: 90%;
+    }
+
+    .chat-formulario {
+        padding: 12px;
+        gap: 8px;
+    }
+
+    .chat-botao-enviar {
+        padding: 12px;
+    }
+
+    .chat-cabecalho {
+        padding: 16px;
+    }
+}
+
+/* ========================================
+   NOTIFICAÇÕES DE MENSAGENS DO CHAT
+   ======================================== */
+
+.acao-chamado {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+.notificacao-chat {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-width: 28px;
+    height: 28px;
+    padding: 0 8px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    box-shadow: 0 2px 6px rgba(220, 38, 38, 0.25);
+    cursor: default;
+    animation: pulsoNotificacao 2s infinite;
+}
+
+.notificacao-chat[hidden] {
+    display: none;
+}
+
+.notificacao-chat svg {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+}
+
+@keyframes pulsoNotificacao {
+
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.3);
+    }
+
+    50% {
+        box-shadow: 0 0 0 5px rgba(239, 68, 68, 0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .notificacao-chat {
+        animation: none;
+    }
+}
+
+/* BOTÃO NOVO CHAMADO */
+
+.botao-novo-chamado {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 22px;
+    background: #005b96;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+}
+
+.botao-novo-chamado:visited {
+    color: #ffffff;
+}
+
+.botao-novo-chamado:hover {
+    background: #004578;
+    color: #ffffff;
+    text-decoration: none;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0, 91, 150, 0.2);
+}

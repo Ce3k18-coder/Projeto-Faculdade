@@ -525,9 +525,18 @@
 
     </section>
 
+    <div th:if="${chamado.tecnico != null
+             and chamado.tecnico.id == session.usuarioId}">
+
+        <div th:replace="~{fragments/chat :: chat}"></div>
+
+    </div>
+
 </main>
 
 <script th:src="@{/js/sla.js}"></script>
+
+<script th:src="@{/js/chat.js}"></script>
 
 </body>
 </html>

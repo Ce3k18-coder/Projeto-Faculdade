@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<section th:fragment="chat"
+         class="historico secao-chat"
+         id="chat-chamado"
+         th:data-chamado-id="${chamado.id}"
+         th:data-status="${chamado.status}"
+         th:data-url="@{/chat/{id}(id=${chamado.id})}"
+         th:data-csrf-token="${_csrf.token}"
+         th:data-csrf-header="${_csrf.headerName}">
+
+    <div class="chat-cabecalho">
+
+        <div>
+            <h2>Chat do chamado</h2>
+            <p>Comunicação entre aluno e técnico</p>
+        </div>
+
+        <span id="chat-nao-lidas"
+              class="chat-nao-lidas"
+              hidden>
+            0
+        </span>
+
+    </div>
+
+    <div id="chat-mensagens"
+         class="chat-mensagens"
+         role="log"
+         aria-live="polite">
+
+        <div class="chat-vazio">
+            Carregando conversa...
+        </div>
+
+    </div>
+
+    <div id="chat-erro"
+         class="chat-erro"
+         role="alert"
+         hidden>
+    </div>
+
+    <!-- Envio de mensagens -->
+
+    <form id="chat-formulario"
+          class="chat-formulario"
+          th:if="${chamado.tecnico != null
+                  and chamado.status != 'FINALIZADO'}">
+
+        <textarea id="chat-texto"
+                  name="mensagem"
+                  rows="2"
+                  maxlength="2000"
+                  aria-label="Mensagem do chat"
+                  placeholder="Digite sua mensagem..."
+                  required></textarea>
+
+        <button type="submit"
+                id="chat-enviar"
+                class="chat-botao-enviar">
+
+            <svg xmlns="http://www.w3.org/2000/svg"
+                 width="20"
+                 height="20"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+
+                <path d="m22 2-7 20-4-9-9-4Z"/>
+                <path d="M22 2 11 13"/>
+
+            </svg>
+
+            Enviar
+
+        </button>
+
+    </form>
+
+    <!-- Chamado aguardando atendimento -->
+
+    <div class="chat-aviso"
+         th:if="${chamado.tecnico == null
+                 and chamado.status != 'FINALIZADO'}">
+
+        Aguarde um técnico assumir o chamado
+        para iniciar a conversa.
+
+    </div>
+
+    <!-- Chamado finalizado -->
+
+    <div class="chat-aviso"
+         th:if="${chamado.status == 'FINALIZADO'}">
+
+        Este chamado foi finalizado.
+        O histórico da conversa permanece disponível
+        para consulta.
+
+    </div>
+
+</section>
+
+</body>
+</html>

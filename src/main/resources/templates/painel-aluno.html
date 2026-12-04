@@ -3,39 +3,58 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Meus Chamados - UNINOVE</title>
+  <title>Painel do Aluno - UNINOVE</title>
   <link rel="stylesheet" th:href="@{/css/painel.css}">
 </head>
 <body>
 
 <header class="cabecalho">
+
   <div class="marca">
     <img th:src="@{/images/Logo-uninove.png}" alt="UNINOVE">
     <span>Sistema de Chamados TI</span>
   </div>
 
   <div class="usuario">
+
     <span th:text="${nomeAluno}">Aluno</span>
-    <form th:action="@{/logout}" method="post" class="form-logout">
-      <button type="submit" class="botao-logout">Sair</button>
+
+    <form th:action="@{/logout}"
+          method="post"
+          class="form-logout">
+
+      <button type="submit" class="botao-logout">
+        Sair
+      </button>
+
     </form>
+
   </div>
+
 </header>
 
 <main class="conteudo">
 
   <div class="titulo-pagina">
+
     <div>
-      <h1>Meus Chamados</h1>
-      <p>Consulte e acompanhe suas solicitações de suporte.</p>
+      <h1>Painel do Aluno</h1>
+      <p>Abra e acompanhe seus chamados de suporte técnico.</p>
     </div>
 
-    <a th:href="@{/aluno/novo-chamado}" class="botao-novo">
+    <a th:href="@{/aluno/novo-chamado}"
+       class="botao-novo-chamado">
+
       + Novo Chamado
+
     </a>
+
   </div>
 
+  <!-- RESUMO DOS CHAMADOS -->
+
   <section class="resumo">
+
     <div class="cartao">
       <span>Total de chamados</span>
       <strong th:text="${totalChamados}">0</strong>
@@ -60,13 +79,19 @@
       <span>Finalizados</span>
       <strong th:text="${chamadosFinalizados}">0</strong>
     </div>
+
   </section>
 
+  <!-- HISTÓRICO DE CHAMADOS -->
+
   <section class="historico">
+
     <h2>Histórico de chamados</h2>
 
     <div class="tabela-responsiva">
+
       <table>
+
         <thead>
         <tr>
           <th>Data</th>
@@ -78,57 +103,125 @@
         </thead>
 
         <tbody>
+
         <tr th:each="chamado : ${chamados}">
 
-          <td th:text="${#temporals.format(chamado.dataAbertura, 'dd/MM/yyyy HH:mm')}"></td>
+          <td th:text="${#temporals.format(
+                        chamado.dataAbertura,
+                        'dd/MM/yyyy HH:mm')}">
+          </td>
 
           <td th:text="${chamado.equipamento}"></td>
 
           <td th:text="${chamado.tipoProblema}"></td>
 
+          <!-- STATUS DO CHAMADO -->
+
           <td>
-            <span th:if="${chamado.status == 'ABERTO'}"
-                  class="status-chamado status-aberto">
-              Aberto
-            </span>
+
+                        <span th:if="${chamado.status == 'ABERTO'}"
+                              class="status-chamado status-aberto">
+
+                            Aberto
+
+                        </span>
 
             <span th:if="${chamado.status == 'EM_ANDAMENTO'}"
                   class="status-chamado status-andamento">
-              Em andamento
-            </span>
+
+                            Em andamento
+
+                        </span>
 
             <span th:if="${chamado.status == 'EM_ESPERA'}"
                   class="status-chamado status-espera">
-    Em espera
-</span>
+
+                            Em espera
+
+                        </span>
 
             <span th:if="${chamado.status == 'FINALIZADO'}"
                   class="status-chamado status-finalizado">
-              Finalizado
-            </span>
+
+                            Finalizado
+
+                        </span>
+
           </td>
 
+          <!-- AÇÃO E NOTIFICAÇÕES DO CHAT -->
+
           <td>
-            <a class="link-visualizar"
-               th:href="@{/aluno/chamados/{id}(id=${chamado.id})}">
-              Visualizar
-            </a>
+
+            <div class="acao-chamado">
+
+              <a class="link-visualizar"
+                 th:href="@{/aluno/chamados/{id}(id=${chamado.id})}">
+
+                Visualizar
+
+              </a>
+
+              <span class="notificacao-chat"
+                    th:data-chamado-id="${chamado.id}"
+                    hidden>
+
+                                <svg xmlns="http://www.w3.org/2000/svg"
+                                     viewBox="0 0 24 24"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="2"
+                                     stroke-linecap="round"
+                                     stroke-linejoin="round">
+
+                                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8
+                                             8.5 8.5 0 0 1-7.6 4.7
+                                             8.38 8.38 0 0 1-3.8-.9
+                                             L3 21l1.9-5.7
+                                             a8.38 8.38 0 0 1-.9-3.8
+                                             8.5 8.5 0 0 1 4.7-7.6
+                                             8.38 8.38 0 0 1 3.8-.9h.5
+                                             a8.48 8.48 0 0 1 8 8z"/>
+
+                                </svg>
+
+                                <span class="notificacao-chat-contador">
+                                    0
+                                </span>
+
+                            </span>
+
+            </div>
+
           </td>
 
         </tr>
 
-        <tr th:if="${chamados == null or #lists.isEmpty(chamados)}">
+        <!-- HISTÓRICO VAZIO -->
+
+        <tr th:if="${#lists.isEmpty(chamados)}">
+
           <td colspan="5" class="sem-chamados">
-            Você ainda não possui chamados cadastrados.
+
+            Nenhum chamado registrado até o momento.
+
           </td>
+
         </tr>
 
         </tbody>
+
       </table>
+
     </div>
+
   </section>
 
 </main>
+
+<!-- NOTIFICAÇÕES DO CHAT -->
+
+<script th:src="@{/js/notificacoes-chat.js}"></script>
 
 </body>
 </html>

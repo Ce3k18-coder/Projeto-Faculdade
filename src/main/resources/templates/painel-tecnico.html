@@ -17,8 +17,14 @@
     <div class="usuario">
         <span th:text="${nomeTecnico}">Técnico</span>
 
-        <form th:action="@{/logout}" method="post" class="form-logout">
-            <button type="submit" class="botao-logout">Sair</button>
+        <form th:action="@{/logout}"
+              method="post"
+              class="form-logout">
+
+            <button type="submit" class="botao-logout">
+                Sair
+            </button>
+
         </form>
     </div>
 </header>
@@ -31,6 +37,8 @@
             <p>Gerencie e acompanhe os chamados de suporte dos alunos.</p>
         </div>
     </div>
+
+    <!-- RESUMO DOS CHAMADOS -->
 
     <section class="resumo">
 
@@ -63,6 +71,8 @@
 
     <section class="historico">
 
+        <!-- ABAS DO PAINEL -->
+
         <div class="abas-chamados">
 
             <button type="button"
@@ -73,7 +83,9 @@
                 Fila de atendimento
 
                 <span class="contador-aba"
-                      th:text="${#lists.size(filaAtendimento)}">0</span>
+                      th:text="${#lists.size(filaAtendimento)}">
+                    0
+                </span>
 
             </button>
 
@@ -85,7 +97,9 @@
                 Histórico de finalizados
 
                 <span class="contador-aba"
-                      th:text="${#lists.size(historicoFinalizados)}">0</span>
+                      th:text="${#lists.size(historicoFinalizados)}">
+                    0
+                </span>
 
             </button>
 
@@ -116,7 +130,10 @@
 
                     <tr th:each="chamado : ${filaAtendimento}">
 
-                        <td th:text="${#temporals.format(chamado.dataAbertura, 'dd/MM/yyyy HH:mm')}"></td>
+                        <td th:text="${#temporals.format(
+                            chamado.dataAbertura,
+                            'dd/MM/yyyy HH:mm')}">
+                        </td>
 
                         <td th:text="${chamado.aluno.nome}"></td>
 
@@ -130,11 +147,16 @@
 
                             <span th:if="${chamado.prioridade != null}"
                                   class="indicador-prioridade"
-                                  th:classappend="${chamado.prioridade == 'ALTA' ? 'prioridade-alta' :
-                                                  (chamado.prioridade == 'MEDIA' ? 'prioridade-media' :
-                                                  'prioridade-baixa')}"
-                                  th:text="${chamado.prioridade == 'ALTA' ? 'Alta' :
-                                            (chamado.prioridade == 'MEDIA' ? 'Média' : 'Baixa')}">
+                                  th:classappend="${chamado.prioridade == 'ALTA'
+                                      ? 'prioridade-alta'
+                                      : (chamado.prioridade == 'MEDIA'
+                                      ? 'prioridade-media'
+                                      : 'prioridade-baixa')}"
+                                  th:text="${chamado.prioridade == 'ALTA'
+                                      ? 'Alta'
+                                      : (chamado.prioridade == 'MEDIA'
+                                      ? 'Média'
+                                      : 'Baixa')}">
                             </span>
 
                             <span th:if="${chamado.prioridade == null}">
@@ -169,31 +191,66 @@
                         <td>
 
                             <span th:if="${chamado.slaLimiteSegundos != null
-                                          and chamado.slaTempoConsumidoSegundos != null}"
+                                      and chamado.slaTempoConsumidoSegundos != null}"
                                   class="sla-tabela"
                                   th:data-id="${chamado.id}"
                                   th:data-status="${chamado.status}"
                                   th:data-limite="${chamado.slaLimiteSegundos}"
                                   th:data-consumido="${slaConsumidos.get(chamado.id)}"
                                   th:data-horario="${slaHorarioServidor}">
+
                                 Calculando...
+
                             </span>
 
                             <span th:if="${chamado.slaLimiteSegundos == null
-                                          or chamado.slaTempoConsumidoSegundos == null}">
+                                      or chamado.slaTempoConsumidoSegundos == null}">
                                 —
                             </span>
 
                         </td>
 
-                        <!-- AÇÃO -->
+                        <!-- AÇÃO E NOTIFICAÇÕES -->
 
                         <td>
 
-                            <a class="link-visualizar"
-                               th:href="@{/tecnico/chamados/{id}(id=${chamado.id})}">
-                                Visualizar
-                            </a>
+                            <div class="acao-chamado">
+
+                                <a class="link-visualizar"
+                                   th:href="@{/tecnico/chamados/{id}(id=${chamado.id})}">
+                                    Visualizar
+                                </a>
+
+                                <span class="notificacao-chat"
+                                      th:data-chamado-id="${chamado.id}"
+                                      hidden>
+
+                                    <svg xmlns="http://www.w3.org/2000/svg"
+                                         viewBox="0 0 24 24"
+                                         fill="none"
+                                         stroke="currentColor"
+                                         stroke-width="2"
+                                         stroke-linecap="round"
+                                         stroke-linejoin="round">
+
+                                        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8
+                                                 8.5 8.5 0 0 1-7.6 4.7
+                                                 8.38 8.38 0 0 1-3.8-.9
+                                                 L3 21l1.9-5.7
+                                                 a8.38 8.38 0 0 1-.9-3.8
+                                                 8.5 8.5 0 0 1 4.7-7.6
+                                                 8.38 8.38 0 0 1 3.8-.9h.5
+                                                 a8.48 8.48 0 0 1 8 8z"/>
+
+                                    </svg>
+
+                                    <span class="notificacao-chat-contador">
+                                        0
+                                    </span>
+
+                                </span>
+
+                            </div>
 
                         </td>
 
@@ -243,11 +300,17 @@
 
                     <tr th:each="chamado : ${historicoFinalizados}">
 
-                        <td th:text="${#temporals.format(chamado.dataAbertura, 'dd/MM/yyyy HH:mm')}"></td>
+                        <td th:text="${#temporals.format(
+                            chamado.dataAbertura,
+                            'dd/MM/yyyy HH:mm')}">
+                        </td>
 
                         <td th:text="${chamado.dataConclusao != null
-                            ? #temporals.format(chamado.dataConclusao, 'dd/MM/yyyy HH:mm')
-                            : 'Não registrada'}"></td>
+                            ? #temporals.format(
+                                chamado.dataConclusao,
+                                'dd/MM/yyyy HH:mm')
+                            : 'Não registrada'}">
+                        </td>
 
                         <td th:text="${chamado.aluno.nome}"></td>
 
@@ -261,11 +324,16 @@
 
                             <span th:if="${chamado.prioridade != null}"
                                   class="indicador-prioridade"
-                                  th:classappend="${chamado.prioridade == 'ALTA' ? 'prioridade-alta' :
-                                                  (chamado.prioridade == 'MEDIA' ? 'prioridade-media' :
-                                                  'prioridade-baixa')}"
-                                  th:text="${chamado.prioridade == 'ALTA' ? 'Alta' :
-                                            (chamado.prioridade == 'MEDIA' ? 'Média' : 'Baixa')}">
+                                  th:classappend="${chamado.prioridade == 'ALTA'
+                                      ? 'prioridade-alta'
+                                      : (chamado.prioridade == 'MEDIA'
+                                      ? 'prioridade-media'
+                                      : 'prioridade-baixa')}"
+                                  th:text="${chamado.prioridade == 'ALTA'
+                                      ? 'Alta'
+                                      : (chamado.prioridade == 'MEDIA'
+                                      ? 'Média'
+                                      : 'Baixa')}">
                             </span>
 
                             <span th:if="${chamado.prioridade == null}">
@@ -274,7 +342,7 @@
 
                         </td>
 
-                        <!-- STATUS -->
+                        <!-- STATUS FINALIZADO -->
 
                         <td>
 
@@ -289,35 +357,74 @@
                         <td>
 
                             <span th:if="${chamado.slaLimiteSegundos != null
-                                          and chamado.slaTempoConsumidoSegundos != null}">
+                                      and chamado.slaTempoConsumidoSegundos != null}">
 
-                                <span th:if="${chamado.slaTempoConsumidoSegundos <= chamado.slaLimiteSegundos}"
+                                <span th:if="${chamado.slaTempoConsumidoSegundos
+                                          <= chamado.slaLimiteSegundos}"
                                       class="resultado-sla sla-cumprido">
+
                                     Dentro do SLA
+
                                 </span>
 
-                                <span th:if="${chamado.slaTempoConsumidoSegundos > chamado.slaLimiteSegundos}"
+                                <span th:if="${chamado.slaTempoConsumidoSegundos
+                                          > chamado.slaLimiteSegundos}"
                                       class="resultado-sla sla-descumprido">
+
                                     Fora do SLA
+
                                 </span>
 
                             </span>
 
                             <span th:if="${chamado.slaLimiteSegundos == null
-                                          or chamado.slaTempoConsumidoSegundos == null}">
+                                      or chamado.slaTempoConsumidoSegundos == null}">
                                 —
                             </span>
 
                         </td>
 
-                        <!-- AÇÃO -->
+                        <!-- AÇÃO E NOTIFICAÇÕES -->
 
                         <td>
 
-                            <a class="link-visualizar"
-                               th:href="@{/tecnico/chamados/{id}(id=${chamado.id})}">
-                                Visualizar
-                            </a>
+                            <div class="acao-chamado">
+
+                                <a class="link-visualizar"
+                                   th:href="@{/tecnico/chamados/{id}(id=${chamado.id})}">
+                                    Visualizar
+                                </a>
+
+                                <span class="notificacao-chat"
+                                      th:data-chamado-id="${chamado.id}"
+                                      hidden>
+
+                                    <svg xmlns="http://www.w3.org/2000/svg"
+                                         viewBox="0 0 24 24"
+                                         fill="none"
+                                         stroke="currentColor"
+                                         stroke-width="2"
+                                         stroke-linecap="round"
+                                         stroke-linejoin="round">
+
+                                        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8
+                                                 8.5 8.5 0 0 1-7.6 4.7
+                                                 8.38 8.38 0 0 1-3.8-.9
+                                                 L3 21l1.9-5.7
+                                                 a8.38 8.38 0 0 1-.9-3.8
+                                                 8.5 8.5 0 0 1 4.7-7.6
+                                                 8.38 8.38 0 0 1 3.8-.9h.5
+                                                 a8.48 8.48 0 0 1 8 8z"/>
+
+                                    </svg>
+
+                                    <span class="notificacao-chat-contador">
+                                        0
+                                    </span>
+
+                                </span>
+
+                            </div>
 
                         </td>
 
@@ -343,6 +450,8 @@
 
 </main>
 
+<!-- CONTROLE DAS ABAS -->
+
 <script>
 
     function alternarAba(aba) {
@@ -362,8 +471,13 @@
 
 </script>
 
-</body>
+<!-- CRONÔMETROS DO SLA -->
 
 <script th:src="@{/js/sla-tabela.js}"></script>
 
+<!-- NOTIFICAÇÕES DO CHAT -->
+
+<script th:src="@{/js/notificacoes-chat.js}"></script>
+
+</body>
 </html>
