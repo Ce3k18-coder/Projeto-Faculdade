@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="pt-BR"
+      xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<section th:fragment="reaberturaAluno"
+         class="historico secao-reabertura"
+         th:if="${chamado.status == 'FINALIZADO' or
+                 not #lists.isEmpty(solicitacoesReabertura)}">
+
+    <h2>Reabertura do chamado</h2>
+
+    <!-- Mensagens de retorno -->
+
+    <div class="reabertura-sucesso"
+         th:if="${sucesso != null}"
+         th:text="${sucesso}">
+    </div>
+
+    <div class="reabertura-erro"
+         th:if="${erro != null}"
+         th:text="${erro}">
+    </div>
+
+    <!-- Solicitação aguardando análise -->
+
+    <div class="reabertura-aviso"
+         th:if="${reaberturaPendente}">
+
+        <strong>Solicitação aguardando análise</strong>
+
+        <p>
+            Sua solicitação foi enviada ao técnico responsável.
+            Aguarde a avaliação para continuar o atendimento.
+        </p>
+
+    </div>
+
+    <!-- Botão para solicitar reabertura -->
+
+    <div th:if="${chamado.status == 'FINALIZADO'
+                 and chamado.tecnico != null
+                 and not reaberturaPendente}">
+
+        <p>
+            O problema voltou a ocorrer ou surgiu um novo
+            problema relacionado ao atendimento anterior?
+        </p>
+
+        <button type="button"
+                class="botao-reabertura"
+                onclick="document.getElementById('modal-reabertura').showModal()">
+
+            Solicitar reabertura
+
+        </button>
+
+        <!-- Modal de solicitação -->
+
+        <dialog id="modal-reabertura"
+                class="modal-reabertura">
+
+            <div class="modal-reabertura-cabecalho">
+
+                <h2>Solicitar reabertura</h2>
+
+                <p>Informe o motivo da sua solicitação.</p>
+
+            </div>
+
+            <form th:action="@{/aluno/chamados/{id}/reabrir(id=${chamado.id})}"
+                  method="post">
+
+                <div class="reabertura-motivos">
+
+                    <label class="opcao-reabertura">
+
+                        <input type="radio"
+                               name="motivo"
+                               value="PROBLEMA_PERSISTENTE"
+                               required>
+
+                        <span>
+                            O problema persiste ou voltou a ocorrer.
+                        </span>
+
+                    </label>
+
+                    <label class="opcao-reabertura">
+
+                        <input type="radio"
+                               name="motivo"
+                               value="NOVO_PROBLEMA_RELACIONADO"
+                               required>
+
+                        <span>
+                            Surgiu um novo problema relacionado
+                            ao atendimento anterior.
+                        </span>
+
+                    </label>
+
+                </div>
+
+                <label for="descricao-reabertura">
+                    Descrição do problema
+                </label>
+
+                <textarea id="descricao-reabertura"
+                          name="descricao"
+                          rows="5"
+                          maxlength="2000"
+                          placeholder="Descreva o que aconteceu..."
+                          required></textarea>
+
+                <div class="modal-reabertura-acoes">
+
+                    <button type="button"
+                            class="botao-reabertura-cancelar"
+                            onclick="document.getElementById('modal-reabertura').close()">
+
+                        Cancelar
+
+                    </button>
+
+                    <button type="submit"
+                            class="botao-reabertura">
+
+                        Enviar solicitação
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </dialog>
+
+    </div>
+
+    <!-- Histórico de solicitações -->
+
+    <div class="historico-reaberturas"
+         th:if="${not #lists.isEmpty(solicitacoesReabertura)}">
+
+        <h3>Histórico de reaberturas</h3>
+
+        <article class="registro-reabertura"
+                 th:each="solicitacao : ${solicitacoesReabertura}">
+
+            <div class="registro-reabertura-cabecalho">
+
+                <strong th:text="${#temporals.format(
+                    solicitacao.dataSolicitacao,
+                    'dd/MM/yyyy HH:mm')}">
+                </strong>
+
+                <span class="status-reabertura"
+                      th:classappend="${solicitacao.status == 'ACEITA'
+                          ? 'reabertura-aceita'
+                          : (solicitacao.status == 'RECUSADA'
+                          ? 'reabertura-recusada'
+                          : 'reabertura-pendente')}"
+                      th:text="${solicitacao.status == 'ACEITA'
+                          ? 'Aceita'
+                          : (solicitacao.status == 'RECUSADA'
+                          ? 'Recusada'
+                          : 'Aguardando análise')}">
+                </span>
+
+            </div>
+
+            <p>
+                <strong>Motivo:</strong>
+
+                <span th:text="${solicitacao.motivo == 'PROBLEMA_PERSISTENTE'
+                    ? 'O problema persiste ou voltou a ocorrer.'
+                    : 'Surgiu um novo problema relacionado ao atendimento anterior.'}">
+                </span>
+            </p>
+
+            <p><strong>Descrição:</strong></p>
+
+            <p class="reabertura-descricao"
+               th:text="${solicitacao.descricao}">
+            </p>
+
+            <div th:if="${solicitacao.dataDecisao != null}">
+
+                <p>
+                    <strong>Data da avaliação:</strong>
+
+                    <span th:text="${#temporals.format(
+                        solicitacao.dataDecisao,
+                        'dd/MM/yyyy HH:mm')}">
+                    </span>
+                </p>
+
+                <p th:if="${solicitacao.tecnicoDecisao != null}">
+
+                    <strong>Técnico responsável:</strong>
+
+                    <span th:text="${solicitacao.tecnicoDecisao.nome}">
+                    </span>
+
+                </p>
+
+            </div>
+
+            <div class="reabertura-justificativa"
+                 th:if="${solicitacao.status == 'RECUSADA'}">
+
+                <strong>Justificativa da recusa:</strong>
+
+                <p th:text="${solicitacao.justificativaRecusa}">
+                </p>
+
+            </div>
+
+            <div class="reabertura-solucao-anterior"
+                 th:if="${solicitacao.status == 'ACEITA'
+                         and solicitacao.solucaoAnterior != null}">
+
+                <strong>Solução do atendimento anterior:</strong>
+
+                <p th:text="${solicitacao.solucaoAnterior}">
+                </p>
+
+                <p th:if="${solicitacao.dataConclusaoAnterior != null}">
+
+                    <strong>Conclusão anterior:</strong>
+
+                    <span th:text="${#temporals.format(
+                        solicitacao.dataConclusaoAnterior,
+                        'dd/MM/yyyy HH:mm')}">
+                    </span>
+
+                </p>
+
+            </div>
+
+        </article>
+
+    </div>
+
+</section>
+
+</body>
+</html>

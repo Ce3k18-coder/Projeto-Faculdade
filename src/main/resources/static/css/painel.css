@@ -1426,3 +1426,419 @@ td {
     transform: translateY(-2px);
     box-shadow: 0 4px 10px rgba(0, 91, 150, 0.2);
 }
+
+/* ========================================
+   REABERTURA DE CHAMADOS
+======================================== */
+
+.secao-reabertura {
+    margin-top: 24px;
+}
+
+.secao-reabertura p {
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.reabertura-aviso {
+    background: #fff7e6;
+    border: 1px solid #f5d28c;
+    border-left: 4px solid #d97706;
+    border-radius: 8px;
+    padding: 16px;
+    margin: 16px 0;
+    color: #92400e;
+}
+
+.reabertura-aviso p {
+    margin: 6px 0 0;
+}
+
+.reabertura-sucesso {
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #166534;
+    padding: 14px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+}
+
+.reabertura-erro {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+    padding: 14px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+}
+
+/* BOTÕES */
+
+.botao-reabertura,
+.botao-reabertura-aceitar,
+.botao-reabertura-recusar,
+.botao-reabertura-cancelar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.botao-reabertura {
+    background: #005b96;
+    color: #ffffff;
+}
+
+.botao-reabertura:hover {
+    background: #004578;
+    transform: translateY(-2px);
+}
+
+.botao-reabertura-aceitar {
+    background: #15803d;
+    color: #ffffff;
+}
+
+.botao-reabertura-aceitar:hover {
+    background: #166534;
+    transform: translateY(-2px);
+}
+
+.botao-reabertura-recusar {
+    background: #dc2626;
+    color: #ffffff;
+}
+
+.botao-reabertura-recusar:hover {
+    background: #b91c1c;
+    transform: translateY(-2px);
+}
+
+.botao-reabertura-cancelar {
+    background: #e2e8f0;
+    color: #334155;
+}
+
+.botao-reabertura-cancelar:hover {
+    background: #cbd5e1;
+}
+
+.reabertura-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+/* MODAIS */
+
+.modal-reabertura {
+    width: 520px;
+    max-width: calc(100% - 32px);
+    max-height: 90vh;
+    box-sizing: border-box;
+    padding: 28px;
+    margin: auto;
+    border: none;
+    border-radius: 16px;
+    background: #ffffff;
+    color: #334155;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+    overflow-y: auto;
+}
+
+.modal-reabertura[open] {
+    animation: aparecerModalReabertura 0.25s ease;
+}
+
+.modal-reabertura::backdrop {
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(4px);
+}
+
+.modal-reabertura-cabecalho {
+    margin-bottom: 22px;
+}
+
+.modal-reabertura-cabecalho h2 {
+    margin: 0 0 8px;
+    color: #123b60;
+    font-size: 23px;
+}
+
+.modal-reabertura-cabecalho p {
+    margin: 0;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.modal-reabertura form {
+    margin: 0;
+}
+
+.modal-reabertura label {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.modal-reabertura textarea {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 10px;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.2s ease;
+}
+
+.modal-reabertura textarea:focus {
+    border-color: #005b96;
+    box-shadow: 0 0 0 3px rgba(0, 91, 150, 0.1);
+}
+
+.modal-reabertura-acoes {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+/* OPÇÕES DE REABERTURA */
+
+.reabertura-motivos {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.opcao-reabertura {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px;
+    border: 1px solid #dbe2ea;
+    border-radius: 10px;
+    background: #f8fafc;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.opcao-reabertura:hover {
+    border-color: #005b96;
+    background: #eff6ff;
+}
+
+.opcao-reabertura:has(input:checked) {
+    border-color: #005b96;
+    background: #eaf4ff;
+}
+
+.opcao-reabertura input[type="radio"] {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    margin: 0;
+    accent-color: #005b96;
+}
+
+.opcao-reabertura span {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+/* ANÁLISE DO TÉCNICO */
+
+.reabertura-analise {
+    background: #f8fafc;
+    border: 1px solid #dbe2ea;
+    border-left: 4px solid #d97706;
+    border-radius: 10px;
+    padding: 20px;
+    margin: 20px 0;
+}
+
+.reabertura-analise h3 {
+    margin: 0;
+    color: #334155;
+}
+
+/* HISTÓRICO DE REABERTURAS */
+
+.historico-reaberturas {
+    margin-top: 26px;
+}
+
+.historico-reaberturas h3 {
+    margin-bottom: 16px;
+    color: #123b60;
+}
+
+.registro-reabertura {
+    padding: 18px;
+    margin-bottom: 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #f8fafc;
+}
+
+.registro-reabertura-cabecalho {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.registro-reabertura p {
+    margin: 8px 0;
+    font-size: 14px;
+}
+
+.reabertura-descricao {
+    background: #ffffff;
+    padding: 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.reabertura-justificativa {
+    background: #fef2f2;
+    border-left: 4px solid #dc2626;
+    border-radius: 8px;
+    padding: 14px;
+    margin-top: 16px;
+    color: #991b1b;
+    overflow-wrap: anywhere;
+}
+
+.reabertura-solucao-anterior {
+    background: #ecfdf5;
+    border-left: 4px solid #16a34a;
+    border-radius: 8px;
+    padding: 14px;
+    margin-top: 16px;
+    color: #166534;
+    overflow-wrap: anywhere;
+}
+
+.reabertura-justificativa p,
+.reabertura-solucao-anterior p {
+    white-space: pre-wrap;
+}
+
+/* STATUS DAS SOLICITAÇÕES */
+
+.status-reabertura {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.reabertura-pendente {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.reabertura-aceita {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.reabertura-recusada {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.titulo-historico-reaberturas {
+    margin-top: 32px;
+    margin-bottom: 18px;
+}
+
+#conteudo-reaberturas[hidden] {
+    display: none !important;
+}
+
+/* ANIMAÇÃO */
+
+@keyframes aparecerModalReabertura {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 600px) {
+
+    .modal-reabertura {
+        padding: 20px;
+    }
+
+    .modal-reabertura-acoes,
+    .reabertura-acoes {
+        flex-direction: column;
+    }
+
+    .modal-reabertura-acoes button,
+    .reabertura-acoes button {
+        width: 100%;
+    }
+
+    .reabertura-analise,
+    .registro-reabertura {
+        padding: 14px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .modal-reabertura[open] {
+        animation: none;
+    }
+}
+
+/* STATUS AGUARDANDO REABERTURA */
+
+.status-aguardando-reabertura {
+    background: #ffedd5;
+    color: #9a3412;
+    white-space: nowrap;
+}
+
+/* STATUS DE REABERTURA RECUSADA */
+
+.status-reabertura-recusada {
+    background: #fee2e2;
+    color: #991b1b;
+    white-space: nowrap;
+}

@@ -20,6 +20,8 @@ import com.faculdade.sistemachamados.util.DataHoraUtil;
 import com.faculdade.sistemachamados.util.SlaUtil;
 import java.time.LocalDateTime;
 import java.util.List;
+import com.faculdade.sistemachamados.model.SolicitacaoReabertura;
+import com.faculdade.sistemachamados.repository.SolicitacaoReaberturaRepository;
 
 @Controller
 public class PainelTecnicoController {
@@ -27,15 +29,18 @@ public class PainelTecnicoController {
     private final ChamadoRepository chamadoRepository;
     private final UsuarioRepository usuarioRepository;
     private final TramitacaoRepository tramitacaoRepository;
+    private final SolicitacaoReaberturaRepository reaberturaRepository;
 
     public PainelTecnicoController(
             ChamadoRepository chamadoRepository,
             UsuarioRepository usuarioRepository,
-            TramitacaoRepository tramitacaoRepository) {
+            TramitacaoRepository tramitacaoRepository,
+            SolicitacaoReaberturaRepository reaberturaRepository) {
 
         this.chamadoRepository = chamadoRepository;
         this.usuarioRepository = usuarioRepository;
         this.tramitacaoRepository = tramitacaoRepository;
+        this.reaberturaRepository = reaberturaRepository;
     }
 
     @GetMapping("/tecnico")
@@ -105,6 +110,23 @@ public class PainelTecnicoController {
         model.addAttribute("slaConsumidos", slaConsumidos);
         model.addAttribute("slaHorarioServidor", agora.toString());
 
+        // Solicitações de reabertura pendentes.
+        List<SolicitacaoReabertura> reaberturasPendentes =
+                reaberturaRepository
+                        .findByChamadoTecnicoIdAndStatusOrderByDataSolicitacaoAsc(
+                                usuarioId, "PENDENTE");
+
+// Histórico de solicitações de reabertura.
+        List<SolicitacaoReabertura> historicoReaberturas =
+                reaberturaRepository
+                        .findByChamadoTecnicoIdOrderByDataSolicitacaoDesc(
+                                usuarioId);
+
+// Disponibiliza as informações para o painel.
+        model.addAttribute("reaberturasPendentes", reaberturasPendentes);
+        model.addAttribute("historicoReaberturas", historicoReaberturas);
+        model.addAttribute("totalReaberturasPendentes", reaberturasPendentes.size());
+
         return "painel-tecnico";
     }
 
@@ -162,6 +184,19 @@ public class PainelTecnicoController {
 
             model.addAttribute("slaHorarioServidor", agora.toString());
         }
+
+        // Histórico de solicitações de reabertura.
+        model.addAttribute(
+                "solicitacoesReabertura",
+                reaberturaRepository
+                        .findByChamadoIdOrderByDataSolicitacaoDesc(id));
+
+// Solicitação pendente de aprovação.
+        model.addAttribute(
+                "solicitacaoPendente",
+                reaberturaRepository
+                        .findByChamadoIdAndStatus(id, "PENDENTE")
+                        .orElse(null));
 
         return "detalhes-chamado";
     }

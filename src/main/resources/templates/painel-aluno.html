@@ -1,123 +1,175 @@
 <!DOCTYPE html>
 <html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Painel do Aluno - UNINOVE</title>
-  <link rel="stylesheet" th:href="@{/css/painel.css}">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Painel do Aluno - UNINOVE</title>
+
+    <link rel="stylesheet" th:href="@{/css/painel.css}">
 </head>
+
 <body>
+
+<!-- CABEÇALHO -->
 
 <header class="cabecalho">
 
-  <div class="marca">
-    <img th:src="@{/images/Logo-uninove.png}" alt="UNINOVE">
-    <span>Sistema de Chamados TI</span>
-  </div>
+    <div class="marca">
 
-  <div class="usuario">
+        <img th:src="@{/images/Logo-uninove.png}"
+             alt="UNINOVE">
 
-    <span th:text="${nomeAluno}">Aluno</span>
+        <span>Sistema de Chamados TI</span>
 
-    <form th:action="@{/logout}"
-          method="post"
-          class="form-logout">
+    </div>
 
-      <button type="submit" class="botao-logout">
-        Sair
-      </button>
+    <div class="usuario">
 
-    </form>
+        <span th:text="${nomeAluno}">Aluno</span>
 
-  </div>
+        <form th:action="@{/logout}"
+              method="post"
+              class="form-logout">
+
+            <button type="submit" class="botao-logout">
+                Sair
+            </button>
+
+        </form>
+
+    </div>
 
 </header>
 
+<!-- CONTEÚDO PRINCIPAL -->
+
 <main class="conteudo">
 
-  <div class="titulo-pagina">
+    <div class="titulo-pagina">
 
-    <div>
-      <h1>Painel do Aluno</h1>
-      <p>Abra e acompanhe seus chamados de suporte técnico.</p>
+        <div>
+
+            <h1>Painel do Aluno</h1>
+
+            <p>
+                Abra e acompanhe seus chamados de suporte técnico.
+            </p>
+
+        </div>
+
+        <a th:href="@{/aluno/novo-chamado}"
+           class="botao-novo-chamado">
+
+            + Novo Chamado
+
+        </a>
+
     </div>
 
-    <a th:href="@{/aluno/novo-chamado}"
-       class="botao-novo-chamado">
+    <!-- RESUMO DOS CHAMADOS -->
 
-      + Novo Chamado
+    <section class="resumo">
 
-    </a>
+        <div class="cartao">
 
-  </div>
+            <span>Total de chamados</span>
 
-  <!-- RESUMO DOS CHAMADOS -->
+            <strong th:text="${totalChamados}">0</strong>
 
-  <section class="resumo">
+        </div>
 
-    <div class="cartao">
-      <span>Total de chamados</span>
-      <strong th:text="${totalChamados}">0</strong>
-    </div>
+        <div class="cartao">
 
-    <div class="cartao">
-      <span>Abertos</span>
-      <strong th:text="${chamadosAbertos}">0</strong>
-    </div>
+            <span>Abertos</span>
 
-    <div class="cartao">
-      <span>Em andamento</span>
-      <strong th:text="${chamadosAndamento}">0</strong>
-    </div>
+            <strong th:text="${chamadosAbertos}">0</strong>
 
-    <div class="cartao">
-      <span>Em espera</span>
-      <strong th:text="${chamadosEspera}">0</strong>
-    </div>
+        </div>
 
-    <div class="cartao">
-      <span>Finalizados</span>
-      <strong th:text="${chamadosFinalizados}">0</strong>
-    </div>
+        <div class="cartao">
 
-  </section>
+            <span>Em andamento</span>
 
-  <!-- HISTÓRICO DE CHAMADOS -->
+            <strong th:text="${chamadosAndamento}">0</strong>
 
-  <section class="historico">
+        </div>
 
-    <h2>Histórico de chamados</h2>
+        <div class="cartao">
 
-    <div class="tabela-responsiva">
+            <span>Em espera</span>
 
-      <table>
+            <strong th:text="${chamadosEspera}">0</strong>
 
-        <thead>
-        <tr>
-          <th>Data</th>
-          <th>Equipamento</th>
-          <th>Problema</th>
-          <th>Status</th>
-          <th>Ação</th>
-        </tr>
-        </thead>
+        </div>
 
-        <tbody>
+        <div class="cartao">
 
-        <tr th:each="chamado : ${chamados}">
+            <span>Finalizados</span>
 
-          <td th:text="${#temporals.format(
+            <strong th:text="${chamadosFinalizados}">0</strong>
+
+        </div>
+
+    </section>
+
+    <!-- HISTÓRICO DE CHAMADOS -->
+
+    <section class="historico">
+
+        <h2>Histórico de chamados</h2>
+
+        <div class="tabela-responsiva">
+
+            <table>
+
+                <thead>
+
+                <tr>
+                    <th>Data</th>
+                    <th>Equipamento</th>
+                    <th>Problema</th>
+                    <th>Status</th>
+                    <th>Ação</th>
+                </tr>
+
+                </thead>
+
+                <tbody>
+
+                <!-- NENHUM CHAMADO -->
+
+                <tr th:if="${#lists.isEmpty(chamados)}">
+
+                    <td colspan="5" class="sem-chamados">
+
+                        Nenhum chamado registrado.
+
+                    </td>
+
+                </tr>
+
+                <!-- LISTAGEM DOS CHAMADOS -->
+
+                <tr th:each="chamado : ${chamados}">
+
+                    <td th:text="${#temporals.format(
                         chamado.dataAbertura,
                         'dd/MM/yyyy HH:mm')}">
-          </td>
+                    </td>
 
-          <td th:text="${chamado.equipamento}"></td>
+                    <td th:text="${chamado.equipamento}">
+                    </td>
 
-          <td th:text="${chamado.tipoProblema}"></td>
+                    <td th:text="${chamado.tipoProblema}">
+                    </td>
 
-          <!-- STATUS DO CHAMADO -->
+                    <!-- STATUS DO CHAMADO -->
 
-          <td>
+                    <td>
+
+                        <!-- ABERTO -->
 
                         <span th:if="${chamado.status == 'ABERTO'}"
                               class="status-chamado status-aberto">
@@ -126,47 +178,78 @@
 
                         </span>
 
-            <span th:if="${chamado.status == 'EM_ANDAMENTO'}"
-                  class="status-chamado status-andamento">
+                        <!-- EM ANDAMENTO -->
+
+                        <span th:if="${chamado.status == 'EM_ANDAMENTO'}"
+                              class="status-chamado status-andamento">
 
                             Em andamento
 
                         </span>
 
-            <span th:if="${chamado.status == 'EM_ESPERA'}"
-                  class="status-chamado status-espera">
+                        <!-- EM ESPERA -->
+
+                        <span th:if="${chamado.status == 'EM_ESPERA'}"
+                              class="status-chamado status-espera">
 
                             Em espera
 
                         </span>
 
-            <span th:if="${chamado.status == 'FINALIZADO'}"
-                  class="status-chamado status-finalizado">
+                        <!-- FINALIZADO NORMALMENTE -->
+
+                        <span th:if="${chamado.status == 'FINALIZADO'
+                            and not chamadosAguardandoReabertura.contains(chamado.id)
+                            and not chamadosReaberturaRecusada.contains(chamado.id)}"
+                              class="status-chamado status-finalizado">
 
                             Finalizado
 
                         </span>
 
-          </td>
+                        <!-- AGUARDANDO REABERTURA -->
 
-          <!-- AÇÃO E NOTIFICAÇÕES DO CHAT -->
+                        <span th:if="${chamado.status == 'FINALIZADO'
+                            and chamadosAguardandoReabertura.contains(chamado.id)}"
+                              class="status-chamado status-aguardando-reabertura">
 
-          <td>
+                            ◷ Aguardando reabertura
 
-            <div class="acao-chamado">
+                        </span>
 
-              <a class="link-visualizar"
-                 th:href="@{/aluno/chamados/{id}(id=${chamado.id})}">
+                        <!-- REABERTURA RECUSADA -->
 
-                Visualizar
+                        <span th:if="${chamado.status == 'FINALIZADO'
+                            and not chamadosAguardandoReabertura.contains(chamado.id)
+                            and chamadosReaberturaRecusada.contains(chamado.id)}"
+                              class="status-chamado status-reabertura-recusada">
 
-              </a>
+                            Finalizado — Reabertura recusada
 
-              <span class="notificacao-chat"
-                    th:data-chamado-id="${chamado.id}"
-                    hidden>
+                        </span>
+
+                    </td>
+
+                    <!-- AÇÃO E NOTIFICAÇÕES DO CHAT -->
+
+                    <td>
+
+                        <div class="acao-chamado">
+
+                            <a class="link-visualizar"
+                               th:href="@{/aluno/chamados/{id}(id=${chamado.id})}">
+
+                                Visualizar
+
+                            </a>
+
+                            <span class="notificacao-chat"
+                                  th:data-chamado-id="${chamado.id}"
+                                  hidden>
 
                                 <svg xmlns="http://www.w3.org/2000/svg"
+                                     width="16"
+                                     height="16"
                                      viewBox="0 0 24 24"
                                      fill="none"
                                      stroke="currentColor"
@@ -180,8 +263,9 @@
                                              L3 21l1.9-5.7
                                              a8.38 8.38 0 0 1-.9-3.8
                                              8.5 8.5 0 0 1 4.7-7.6
-                                             8.38 8.38 0 0 1 3.8-.9h.5
-                                             a8.48 8.48 0 0 1 8 8z"/>
+                                             8.38 8.38 0 0 1 3.8-.9
+                                             h.5a8.48 8.48 0 0 1 8 8z">
+                                    </path>
 
                                 </svg>
 
@@ -191,37 +275,26 @@
 
                             </span>
 
-            </div>
+                        </div>
 
-          </td>
+                    </td>
 
-        </tr>
+                </tr>
 
-        <!-- HISTÓRICO VAZIO -->
+                </tbody>
 
-        <tr th:if="${#lists.isEmpty(chamados)}">
+            </table>
 
-          <td colspan="5" class="sem-chamados">
+        </div>
 
-            Nenhum chamado registrado até o momento.
-
-          </td>
-
-        </tr>
-
-        </tbody>
-
-      </table>
-
-    </div>
-
-  </section>
+    </section>
 
 </main>
 
-<!-- NOTIFICAÇÕES DO CHAT -->
+<!-- NOTIFICAÇÕES AUTOMÁTICAS DO CHAT -->
 
 <script th:src="@{/js/notificacoes-chat.js}"></script>
 
 </body>
+
 </html>

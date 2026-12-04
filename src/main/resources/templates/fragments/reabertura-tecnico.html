@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="pt-BR"
+      xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<section th:fragment="reaberturaTecnico"
+         class="historico secao-reabertura"
+         th:if="${not #lists.isEmpty(solicitacoesReabertura)
+                 and chamado.tecnico != null
+                 and chamado.tecnico.id == session.usuarioId}">
+
+    <h2>Reabertura do chamado</h2>
+
+    <!-- Solicitação pendente -->
+
+    <div class="reabertura-analise"
+         th:if="${solicitacaoPendente != null
+                 and chamado.status == 'FINALIZADO'}">
+
+        <div class="registro-reabertura-cabecalho">
+
+            <h3>Solicitação aguardando análise</h3>
+
+            <span class="status-reabertura reabertura-pendente">
+                Pendente
+            </span>
+
+        </div>
+
+        <p>
+            <strong>Solicitante:</strong>
+
+            <span th:text="${chamado.aluno.nome}"></span>
+        </p>
+
+        <p>
+            <strong>Data da solicitação:</strong>
+
+            <span th:text="${#temporals.format(
+                solicitacaoPendente.dataSolicitacao,
+                'dd/MM/yyyy HH:mm')}">
+            </span>
+        </p>
+
+        <p>
+            <strong>Motivo:</strong>
+
+            <span th:text="${solicitacaoPendente.motivo == 'PROBLEMA_PERSISTENTE'
+                ? 'O problema persiste ou voltou a ocorrer.'
+                : 'Surgiu um novo problema relacionado ao atendimento anterior.'}">
+            </span>
+        </p>
+
+        <p><strong>Descrição do aluno:</strong></p>
+
+        <p class="reabertura-descricao"
+           th:text="${solicitacaoPendente.descricao}">
+        </p>
+
+        <!-- Regra de SLA -->
+
+        <div class="reabertura-aviso">
+
+            <strong>Comportamento do SLA após aprovação</strong>
+
+            <p th:if="${chamado.slaLimiteSegundos == null
+                       or chamado.slaTempoConsumidoSegundos == null}">
+
+                Este chamado não possui SLA definido.
+
+            </p>
+
+            <p th:if="${chamado.slaLimiteSegundos != null
+                       and chamado.slaTempoConsumidoSegundos != null}"
+               th:text="${solicitacaoPendente.motivo == 'PROBLEMA_PERSISTENTE'
+                   ? 'O SLA será retomado de onde parou, mantendo o tempo já consumido.'
+                   : 'O SLA será reiniciado com o prazo integral da prioridade original.'}">
+            </p>
+
+        </div>
+
+        <!-- Botões de decisão -->
+
+        <div class="reabertura-acoes">
+
+            <button type="button"
+                    class="botao-reabertura-aceitar"
+                    onclick="document.getElementById('modal-aceitar-reabertura').showModal()">
+
+                Aceitar reabertura
+
+            </button>
+
+            <button type="button"
+                    class="botao-reabertura-recusar"
+                    onclick="document.getElementById('modal-recusar-reabertura').showModal()">
+
+                Recusar reabertura
+
+            </button>
+
+        </div>
+
+        <!-- Modal de aprovação -->
+
+        <dialog id="modal-aceitar-reabertura"
+                class="modal-reabertura">
+
+            <div class="modal-reabertura-cabecalho">
+
+                <h2>Aceitar reabertura</h2>
+
+                <p>Confirme a retomada do atendimento.</p>
+
+            </div>
+
+            <p>
+                O chamado retornará ao status Em andamento
+                e o chat será reativado.
+            </p>
+
+            <div class="reabertura-aviso">
+
+                <p th:if="${chamado.slaLimiteSegundos == null
+                           or chamado.slaTempoConsumidoSegundos == null}">
+
+                    O atendimento continuará sem SLA definido.
+
+                </p>
+
+                <p th:if="${chamado.slaLimiteSegundos != null
+                           and chamado.slaTempoConsumidoSegundos != null}"
+                   th:text="${solicitacaoPendente.motivo == 'PROBLEMA_PERSISTENTE'
+                       ? 'O tempo já consumido do SLA será mantido.'
+                       : 'O tempo consumido do SLA será zerado.'}">
+                </p>
+
+            </div>
+
+            <form th:action="@{/tecnico/chamados/{id}/reabertura/aceitar(id=${chamado.id})}"
+                  method="post">
+
+                <div class="modal-reabertura-acoes">
+
+                    <button type="button"
+                            class="botao-reabertura-cancelar"
+                            onclick="document.getElementById('modal-aceitar-reabertura').close()">
+
+                        Cancelar
+
+                    </button>
+
+                    <button type="submit"
+                            class="botao-reabertura-aceitar">
+
+                        Confirmar aprovação
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </dialog>
+
+        <!-- Modal de recusa -->
+
+        <dialog id="modal-recusar-reabertura"
+                class="modal-reabertura">
+
+            <div class="modal-reabertura-cabecalho">
+
+                <h2>Recusar reabertura</h2>
+
+                <p>Informe o motivo da recusa ao aluno.</p>
+
+            </div>
+
+            <form th:action="@{/tecnico/chamados/{id}/reabertura/recusar(id=${chamado.id})}"
+                  method="post">
+
+                <label for="justificativa-reabertura">
+
+                    Justificativa da recusa
+
+                </label>
+
+                <textarea id="justificativa-reabertura"
+                          name="justificativa"
+                          rows="5"
+                          maxlength="2000"
+                          placeholder="Descreva o motivo da recusa..."
+                          required></textarea>
+
+                <div class="modal-reabertura-acoes">
+
+                    <button type="button"
+                            class="botao-reabertura-cancelar"
+                            onclick="document.getElementById('modal-recusar-reabertura').close()">
+
+                        Cancelar
+
+                    </button>
+
+                    <button type="submit"
+                            class="botao-reabertura-recusar">
+
+                        Confirmar recusa
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </dialog>
+
+    </div>
+
+    <!-- Histórico de reaberturas -->
+
+    <div class="historico-reaberturas">
+
+        <h3>Histórico de reaberturas</h3>
+
+        <article class="registro-reabertura"
+                 th:each="solicitacao : ${solicitacoesReabertura}">
+
+            <div class="registro-reabertura-cabecalho">
+
+                <strong th:text="${#temporals.format(
+                    solicitacao.dataSolicitacao,
+                    'dd/MM/yyyy HH:mm')}">
+                </strong>
+
+                <span class="status-reabertura"
+                      th:classappend="${solicitacao.status == 'ACEITA'
+                          ? 'reabertura-aceita'
+                          : (solicitacao.status == 'RECUSADA'
+                          ? 'reabertura-recusada'
+                          : 'reabertura-pendente')}"
+                      th:text="${solicitacao.status == 'ACEITA'
+                          ? 'Aceita'
+                          : (solicitacao.status == 'RECUSADA'
+                          ? 'Recusada'
+                          : 'Aguardando análise')}">
+                </span>
+
+            </div>
+
+            <p>
+                <strong>Motivo:</strong>
+
+                <span th:text="${solicitacao.motivo == 'PROBLEMA_PERSISTENTE'
+                    ? 'O problema persiste ou voltou a ocorrer.'
+                    : 'Surgiu um novo problema relacionado ao atendimento anterior.'}">
+                </span>
+            </p>
+
+            <p><strong>Descrição do aluno:</strong></p>
+
+            <p class="reabertura-descricao"
+               th:text="${solicitacao.descricao}">
+            </p>
+
+            <div th:if="${solicitacao.dataDecisao != null}">
+
+                <p>
+                    <strong>Data da avaliação:</strong>
+
+                    <span th:text="${#temporals.format(
+                        solicitacao.dataDecisao,
+                        'dd/MM/yyyy HH:mm')}">
+                    </span>
+                </p>
+
+                <p th:if="${solicitacao.tecnicoDecisao != null}">
+
+                    <strong>Avaliado por:</strong>
+
+                    <span th:text="${solicitacao.tecnicoDecisao.nome}">
+                    </span>
+
+                </p>
+
+            </div>
+
+            <!-- Justificativa da recusa -->
+
+            <div class="reabertura-justificativa"
+                 th:if="${solicitacao.status == 'RECUSADA'}">
+
+                <strong>Justificativa da recusa:</strong>
+
+                <p th:text="${solicitacao.justificativaRecusa}">
+                </p>
+
+            </div>
+
+            <!-- Histórico do atendimento anterior -->
+
+            <div class="reabertura-solucao-anterior"
+                 th:if="${solicitacao.status == 'ACEITA'}">
+
+                <strong>Atendimento anterior</strong>
+
+                <p th:if="${solicitacao.solucaoAnterior != null}">
+
+                    <strong>Solução:</strong>
+
+                    <span th:text="${solicitacao.solucaoAnterior}">
+                    </span>
+
+                </p>
+
+                <p th:if="${solicitacao.dataConclusaoAnterior != null}">
+
+                    <strong>Data de conclusão:</strong>
+
+                    <span th:text="${#temporals.format(
+                        solicitacao.dataConclusaoAnterior,
+                        'dd/MM/yyyy HH:mm')}">
+                    </span>
+
+                </p>
+
+                <p th:if="${solicitacao.prioridadeAnterior != null}">
+
+                    <strong>Prioridade:</strong>
+
+                    <span th:text="${solicitacao.prioridadeAnterior}">
+                    </span>
+
+                </p>
+
+                <p th:if="${solicitacao.slaLimiteAnterior != null
+                           and solicitacao.slaConsumidoAnterior != null}">
+
+                    <strong>Resultado do SLA anterior:</strong>
+
+                    <span class="resultado-sla"
+                          th:classappend="${solicitacao.slaConsumidoAnterior <= solicitacao.slaLimiteAnterior
+                              ? 'sla-cumprido'
+                              : 'sla-descumprido'}"
+                          th:text="${solicitacao.slaConsumidoAnterior <= solicitacao.slaLimiteAnterior
+                              ? 'Dentro do SLA'
+                              : 'Fora do SLA'}">
+                    </span>
+
+                </p>
+
+            </div>
+
+        </article>
+
+    </div>
+
+</section>
+
+</body>
+</html>

@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import com.faculdade.sistemachamados.model.Tramitacao;
 import com.faculdade.sistemachamados.repository.TramitacaoRepository;
 
-import java.util.List;
+import java.util.List;import com.faculdade.sistemachamados.repository.SolicitacaoReaberturaRepository;
 
 @Controller
 public class PainelAlunoController {
@@ -25,15 +25,18 @@ public class PainelAlunoController {
     private final ChamadoRepository chamadoRepository;
     private final UsuarioRepository usuarioRepository;
     private final TramitacaoRepository tramitacaoRepository;
+    private final SolicitacaoReaberturaRepository reaberturaRepository;
 
     public PainelAlunoController(
             ChamadoRepository chamadoRepository,
             UsuarioRepository usuarioRepository,
-            TramitacaoRepository tramitacaoRepository) {
+            TramitacaoRepository tramitacaoRepository,
+            SolicitacaoReaberturaRepository reaberturaRepository) {
 
         this.chamadoRepository = chamadoRepository;
         this.usuarioRepository = usuarioRepository;
         this.tramitacaoRepository = tramitacaoRepository;
+        this.reaberturaRepository = reaberturaRepository;
     }
 
     @GetMapping("/aluno")
@@ -73,6 +76,49 @@ public class PainelAlunoController {
         model.addAttribute("chamadosAndamento", andamento);
         model.addAttribute("chamadosEspera", espera);
         model.addAttribute("chamadosFinalizados", finalizados);
+
+        // Identifica os chamados com reabertura pendente.
+        java.util.Set<Long> chamadosAguardandoReabertura =
+                new java.util.HashSet<>();
+
+        for (Chamado chamado : chamados) {
+
+            if ("FINALIZADO".equals(chamado.getStatus())
+                    && reaberturaRepository.existsByChamadoIdAndStatus(
+                    chamado.getId(), "PENDENTE")) {
+
+                chamadosAguardandoReabertura.add(chamado.getId());
+            }
+        }
+
+        model.addAttribute(
+                "chamadosAguardandoReabertura",
+                chamadosAguardandoReabertura);
+
+        // Identifica chamados cuja última solicitação foi recusada.
+        java.util.Set<Long> chamadosReaberturaRecusada =
+                new java.util.HashSet<>();
+
+        for (Chamado chamado : chamados) {
+
+            if ("FINALIZADO".equals(chamado.getStatus())) {
+
+                var solicitacoes = reaberturaRepository
+                        .findByChamadoIdOrderByDataSolicitacaoDesc(
+                                chamado.getId());
+
+                if (!solicitacoes.isEmpty()
+                        && "RECUSADA".equals(
+                        solicitacoes.get(0).getStatus())) {
+
+                    chamadosReaberturaRecusada.add(chamado.getId());
+                }
+            }
+        }
+
+        model.addAttribute(
+                "chamadosReaberturaRecusada",
+                chamadosReaberturaRecusada);
 
         return "painel-aluno";
     }
@@ -166,6 +212,18 @@ public class PainelAlunoController {
                         .findByChamadoIdOrderByDataTramitacaoAsc(id);
 
         model.addAttribute("tramitacoes", tramitacoes);
+
+        // Histórico de solicitações de reabertura.
+        model.addAttribute(
+                "solicitacoesReabertura",
+                reaberturaRepository
+                        .findByChamadoIdOrderByDataSolicitacaoDesc(id));
+
+// Verifica se existe uma solicitação pendente.
+        model.addAttribute(
+                "reaberturaPendente",
+                reaberturaRepository
+                        .existsByChamadoIdAndStatus(id, "PENDENTE"));
 
         return "detalhes-chamado-aluno";
     }

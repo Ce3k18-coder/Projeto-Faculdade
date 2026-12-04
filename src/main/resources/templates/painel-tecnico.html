@@ -90,6 +90,20 @@
             </button>
 
             <button type="button"
+                    id="aba-reaberturas"
+                    class="aba-chamado"
+                    onclick="alternarAba('reaberturas')">
+
+                Chamados reabertos
+
+                <span class="contador-aba"
+                      th:text="${totalReaberturasPendentes}">
+        0
+    </span>
+
+            </button>
+
+            <button type="button"
                     class="aba-chamado"
                     id="aba-historico"
                     onclick="alternarAba('historico')">
@@ -448,6 +462,165 @@
 
     </section>
 
+    <section id="conteudo-reaberturas"
+             class="historico"
+             hidden>
+
+        <h2>Solicitações de reabertura</h2>
+
+        <div class="tabela-responsiva">
+
+            <table>
+
+                <thead>
+                <tr>
+                    <th>Data da solicitação</th>
+                    <th>Aluno</th>
+                    <th>Equipamento</th>
+                    <th>Motivo</th>
+                    <th>Status</th>
+                    <th>Ação</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr th:if="${#lists.isEmpty(reaberturasPendentes)}">
+
+                    <td colspan="6">
+                        Nenhuma solicitação aguardando análise.
+                    </td>
+
+                </tr>
+
+                <tr th:each="solicitacao : ${reaberturasPendentes}">
+
+                    <td th:text="${#temporals.format(
+                    solicitacao.dataSolicitacao,
+                    'dd/MM/yyyy HH:mm')}">
+                    </td>
+
+                    <td th:text="${solicitacao.chamado.aluno.nome}">
+                    </td>
+
+                    <td th:text="${solicitacao.chamado.equipamento}">
+                    </td>
+
+                    <td th:text="${solicitacao.motivo == 'PROBLEMA_PERSISTENTE'
+                    ? 'Problema persistente'
+                    : 'Novo problema relacionado'}">
+                    </td>
+
+                    <td>
+                    <span class="status-reabertura reabertura-pendente">
+                        Aguardando análise
+                    </span>
+                    </td>
+
+                    <td>
+                        <a class="link-visualizar"
+                           th:href="@{/tecnico/chamados/{id}(id=${solicitacao.chamado.id})}">
+
+                            Analisar
+
+                        </a>
+                    </td>
+
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <h2 class="titulo-historico-reaberturas">
+            Histórico de solicitações
+        </h2>
+
+        <div class="tabela-responsiva">
+
+            <table>
+
+                <thead>
+                <tr>
+                    <th>Data da solicitação</th>
+                    <th>Aluno</th>
+                    <th>Equipamento</th>
+                    <th>Motivo</th>
+                    <th>Decisão</th>
+                    <th>Data da avaliação</th>
+                    <th>Ação</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr th:if="${#lists.isEmpty(
+                historicoReaberturas.?[status != 'PENDENTE'])}">
+
+                    <td colspan="7">
+                        Nenhuma solicitação avaliada.
+                    </td>
+
+                </tr>
+
+                <tr th:each="solicitacao : ${historicoReaberturas}"
+                    th:if="${solicitacao.status != 'PENDENTE'}">
+
+                    <td th:text="${#temporals.format(
+                    solicitacao.dataSolicitacao,
+                    'dd/MM/yyyy HH:mm')}">
+                    </td>
+
+                    <td th:text="${solicitacao.chamado.aluno.nome}">
+                    </td>
+
+                    <td th:text="${solicitacao.chamado.equipamento}">
+                    </td>
+
+                    <td th:text="${solicitacao.motivo == 'PROBLEMA_PERSISTENTE'
+                    ? 'Problema persistente'
+                    : 'Novo problema relacionado'}">
+                    </td>
+
+                    <td>
+                    <span class="status-reabertura"
+                          th:classappend="${solicitacao.status == 'ACEITA'
+                              ? 'reabertura-aceita'
+                              : 'reabertura-recusada'}"
+                          th:text="${solicitacao.status == 'ACEITA'
+                              ? 'Aceita'
+                              : 'Recusada'}">
+                    </span>
+                    </td>
+
+                    <td th:text="${solicitacao.dataDecisao != null
+                    ? #temporals.format(
+                        solicitacao.dataDecisao,
+                        'dd/MM/yyyy HH:mm')
+                    : '—'}">
+                    </td>
+
+                    <td>
+                        <a class="link-visualizar"
+                           th:href="@{/tecnico/chamados/{id}(id=${solicitacao.chamado.id})}">
+
+                            Visualizar
+
+                        </a>
+                    </td>
+
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
 </main>
 
 <!-- CONTROLE DAS ABAS -->
@@ -456,17 +629,17 @@
 
     function alternarAba(aba) {
 
-        document.getElementById('conteudo-fila').hidden =
-            aba !== 'fila';
+        const abas = ['fila', 'historico', 'reaberturas'];
 
-        document.getElementById('conteudo-historico').hidden =
-            aba !== 'historico';
+        abas.forEach(function (item) {
 
-        document.getElementById('aba-fila')
-            .classList.toggle('ativa', aba === 'fila');
+            const botao = document.getElementById('aba-' + item);
+            const conteudo = document.getElementById('conteudo-' + item);
 
-        document.getElementById('aba-historico')
-            .classList.toggle('ativa', aba === 'historico');
+            botao.classList.toggle('ativa', item === aba);
+            conteudo.hidden = item !== aba;
+
+        });
     }
 
 </script>
