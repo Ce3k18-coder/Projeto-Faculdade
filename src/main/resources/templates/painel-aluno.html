@@ -10,9 +10,7 @@
     <link rel="stylesheet" th:href="@{/css/painel.css}">
 </head>
 
-<body>
-
-<!-- CABEÇALHO -->
+<body class="dashboard">
 
 <header class="cabecalho">
 
@@ -43,13 +41,17 @@
 
 </header>
 
-<!-- CONTEÚDO PRINCIPAL -->
-
 <main class="conteudo">
+
+    <!-- BANNER PRINCIPAL -->
 
     <div class="titulo-pagina">
 
         <div>
+
+            <div class="identificacao-painel">
+                CENTRAL DE SUPORTE • TI
+            </div>
 
             <h1>Painel do Aluno</h1>
 
@@ -62,7 +64,21 @@
         <a th:href="@{/aluno/novo-chamado}"
            class="botao-novo-chamado">
 
-            + Novo Chamado
+            <svg xmlns="http://www.w3.org/2000/svg"
+                 width="20"
+                 height="20"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2"
+                 stroke-linecap="round"
+                 aria-hidden="true">
+
+                <path d="M12 5v14M5 12h14"/>
+
+            </svg>
+
+            Novo Chamado
 
         </a>
 
@@ -118,7 +134,46 @@
 
     <section class="historico">
 
-        <h2>Histórico de chamados</h2>
+        <div class="historico-cabecalho">
+
+            <div>
+
+                <h2>Histórico de chamados</h2>
+
+                <p>
+                    Consulte e acompanhe suas solicitações de suporte.
+                </p>
+
+            </div>
+
+            <div class="historico-icone">
+
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     width="24"
+                     height="24"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+
+                    <rect x="5" y="4"
+                          width="14" height="17"
+                          rx="2"/>
+
+                    <rect x="9" y="2"
+                          width="6" height="4"
+                          rx="1"/>
+
+                    <path d="M9 11h6M9 15h6"/>
+
+                </svg>
+
+            </div>
+
+        </div>
 
         <div class="tabela-responsiva">
 
@@ -144,7 +199,32 @@
 
                     <td colspan="5" class="sem-chamados">
 
-                        Nenhum chamado registrado.
+                        <div class="estado-vazio">
+
+                            <svg xmlns="http://www.w3.org/2000/svg"
+                                 width="44"
+                                 height="44"
+                                 viewBox="0 0 24 24"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="1.4"
+                                 stroke-linecap="round"
+                                 stroke-linejoin="round"
+                                 aria-hidden="true">
+
+                                <path d="M4 4h16l2 10v5a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-5z"/>
+
+                                <path d="M2 14h6l2 3h4l2-3h6"/>
+
+                            </svg>
+
+                            <strong>Nenhum chamado registrado</strong>
+
+                            <p>
+                                Seus chamados aparecerão aqui assim que forem abertos.
+                            </p>
+
+                        </div>
 
                     </td>
 
@@ -169,16 +249,12 @@
 
                     <td>
 
-                        <!-- ABERTO -->
-
                         <span th:if="${chamado.status == 'ABERTO'}"
                               class="status-chamado status-aberto">
 
                             Aberto
 
                         </span>
-
-                        <!-- EM ANDAMENTO -->
 
                         <span th:if="${chamado.status == 'EM_ANDAMENTO'}"
                               class="status-chamado status-andamento">
@@ -187,16 +263,12 @@
 
                         </span>
 
-                        <!-- EM ESPERA -->
-
                         <span th:if="${chamado.status == 'EM_ESPERA'}"
                               class="status-chamado status-espera">
 
                             Em espera
 
                         </span>
-
-                        <!-- FINALIZADO NORMALMENTE -->
 
                         <span th:if="${chamado.status == 'FINALIZADO'
                             and not chamadosAguardandoReabertura.contains(chamado.id)
@@ -207,17 +279,13 @@
 
                         </span>
 
-                        <!-- AGUARDANDO REABERTURA -->
-
                         <span th:if="${chamado.status == 'FINALIZADO'
                             and chamadosAguardandoReabertura.contains(chamado.id)}"
                               class="status-chamado status-aguardando-reabertura">
 
-                            ◷ Aguardando reabertura
+                            Aguardando reabertura
 
                         </span>
-
-                        <!-- REABERTURA RECUSADA -->
 
                         <span th:if="${chamado.status == 'FINALIZADO'
                             and not chamadosAguardandoReabertura.contains(chamado.id)
@@ -238,6 +306,23 @@
 
                             <a class="link-visualizar"
                                th:href="@{/aluno/chamados/{id}(id=${chamado.id})}">
+
+                                <svg xmlns="http://www.w3.org/2000/svg"
+                                     width="16"
+                                     height="16"
+                                     viewBox="0 0 24 24"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="1.8"
+                                     stroke-linecap="round"
+                                     stroke-linejoin="round"
+                                     aria-hidden="true">
+
+                                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
+
+                                    <circle cx="12" cy="12" r="3"/>
+
+                                </svg>
 
                                 Visualizar
 
@@ -290,6 +375,60 @@
     </section>
 
 </main>
+
+<!-- ANIMAÇÃO DOS CONTADORES -->
+
+<script>
+
+    document.addEventListener('DOMContentLoaded', function () {
+
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            return;
+        }
+
+        const contadores = document.querySelectorAll('.resumo .cartao strong');
+
+        contadores.forEach(function (contador) {
+
+            const valorFinal = Number(contador.textContent.trim());
+
+            if (!Number.isFinite(valorFinal) || valorFinal <= 0) {
+                return;
+            }
+
+            const duracao = 850;
+            const inicio = performance.now();
+
+            function animar(tempoAtual) {
+
+                const progresso = Math.min(
+                    (tempoAtual - inicio) / duracao,
+                    1
+                );
+
+                const suavizacao = 1 - Math.pow(1 - progresso, 3);
+
+                contador.textContent = Math.round(
+                    valorFinal * suavizacao
+                );
+
+                if (progresso < 1) {
+                    requestAnimationFrame(animar);
+                } else {
+                    contador.textContent = valorFinal;
+                }
+
+            }
+
+            contador.textContent = '0';
+
+            requestAnimationFrame(animar);
+
+        });
+
+    });
+
+</script>
 
 <!-- NOTIFICAÇÕES AUTOMÁTICAS DO CHAT -->
 
