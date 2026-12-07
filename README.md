@@ -15,7 +15,7 @@ Projeto acadêmico desenvolvido para a disciplina de Projeto de Extensão em Des
 | Material | Acesso |
 |---|---|
 | Apresentação em vídeo | [Assistir à apresentação](https://drive.google.com/drive/folders/1EUKJDy5tQ49HlvQUmfwQj8w6jLQ0_cNz?usp=sharing) |
-| Documentação do projeto | [Acessar documentação em PDF](./Documentacao/Documenta%C3%A7%C3%A3o%20Projeto%20Extens%C3%A3o.pdf) |
+| Documentação do projeto | [Acessar documentação em PDF](./Documentacao/Documentac%C3%A3o%20Projeto%20Extens%C3%A3o.pdf) |
 | Diagramas UML | [Acessar diagramas](./Diagramas-UML) |
 | Sistema online | [Acessar aplicação](https://sistema-chamados-uninove.onrender.com) |
 | Código-fonte | Disponível neste repositório |
@@ -147,7 +147,7 @@ A documentação final foi elaborada conforme o template disponibilizado pelo pr
 - Próximos passos e melhorias futuras.
 - Instruções de execução.
 
-[Acessar documentação completa em PDF](./Documentacao/Documenta%C3%A7%C3%A3o%20Projeto%20Extens%C3%A3o.pdf)
+[Acessar documentação completa em PDF](./Documentacao/Documentac%C3%A3o%20Projeto%20Extens%C3%A3o.pdf)
 
 ## Apresentação em vídeo
 
