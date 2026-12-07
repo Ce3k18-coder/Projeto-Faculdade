@@ -1,5 +1,25 @@
 # Sistema de Chamados TI — UNINOVE
 
+## Entrega do Projeto de Extensão
+
+Projeto acadêmico desenvolvido para a disciplina de Projeto de Extensão em Desenvolvimento de Sistemas — Ciência da Computação — UNINOVE — 2026.
+
+### Integrantes
+
+- Marlon Vitor Fialho Pardinho
+- Vitor Verissimo Dos Santos
+- Anna Heloísa Marinho
+
+### Materiais para avaliação
+
+| Material | Acesso |
+|---|---|
+| Apresentação em vídeo | [Assistir à apresentação](https://drive.google.com/drive/folders/1EUKJDy5tQ49HlvQUmfwQj8w6jLQ0_cNz?usp=sharing) |
+| Documentação do projeto | [Acessar documentação em PDF](./Documentacao/Documenta%C3%A7%C3%A3o%20Projeto%20Extens%C3%A3o.pdf) |
+| Diagramas UML | [Acessar diagramas](./Diagramas-UML) |
+| Sistema online | [Acessar aplicação](https://sistema-chamados-uninove.onrender.com) |
+| Código-fonte | Disponível neste repositório |
+
 ## Sobre o projeto
 
 Sistema web de gerenciamento de chamados de suporte técnico, desenvolvido como projeto acadêmico para a UNINOVE.
@@ -105,12 +125,35 @@ O sistema possui mecanismos de segurança, incluindo:
 
 ## Modelagem UML
 
-A documentação do projeto está disponível na pasta [Diagramas-UML](./Diagramas-UML).
+A documentação de modelagem do projeto está disponível na pasta [Diagramas-UML](./Diagramas-UML).
 
 - Diagrama de Casos de Uso.
 - Diagrama de Classes.
 
 Os diagramas estão disponíveis em PDF e no formato editável Draw.io.
+
+## Documentação do projeto
+
+A documentação final foi elaborada conforme o template disponibilizado pelo professor, contemplando:
+
+- Visão geral do projeto.
+- Problema e motivação.
+- Objetivos.
+- Análise de concorrentes.
+- Escopo e limitações.
+- Arquitetura e tecnologias.
+- Modelagem do sistema.
+- Dificuldades e desafios encontrados.
+- Próximos passos e melhorias futuras.
+- Instruções de execução.
+
+[Acessar documentação completa em PDF](./Documentacao/Documenta%C3%A7%C3%A3o%20Projeto%20Extens%C3%A3o.pdf)
+
+## Apresentação em vídeo
+
+A apresentação acadêmica contempla a introdução do projeto, os objetivos, a modelagem UML, a demonstração dos perfis de aluno e técnico, as funcionalidades implementadas, a arquitetura, o banco de dados, a segurança e a hospedagem da aplicação.
+
+[Assistir à apresentação completa no Google Drive](https://drive.google.com/drive/folders/1EUKJDy5tQ49HlvQUmfwQj8w6jLQ0_cNz?usp=sharing)
 
 ## Hospedagem
 
@@ -132,4 +175,6 @@ O desenvolvimento foi realizado de forma incremental, utilizando Git e GitHub pa
 
 Este sistema foi desenvolvido para fins acadêmicos, aplicando conhecimentos de programação orientada a objetos, modelagem UML, banco de dados, desenvolvimento web e integração entre tecnologias.
 
-Projeto acadêmico — UNINOVE — 2026.
+---
+
+**Projeto acadêmico — UNINOVE — 2026.**
